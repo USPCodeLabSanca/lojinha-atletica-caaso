@@ -1,4 +1,28 @@
-# Especifica arquivos para serem ignorados pelo git. Não serão adicionados ao projeto.
-# Por exemplo: builds, arquivos temporários e arquivos de ambiente.
-# Existem muitos templates prontos de .gitignore para cada tipo de projeto na internet.
-# Veja mais em: https://git-scm.com/docs/gitignore
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env
