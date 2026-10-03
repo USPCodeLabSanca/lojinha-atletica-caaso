@@ -1,0 +1,46 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+
+function validateEnvironment(config: Record<string, unknown>) {
+  const port = Number(config.PORT ?? 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be an integer between 1 and 65535');
+  }
+
+  const corsOrigin = String(config.CORS_ORIGIN ?? 'http://localhost:5173');
+  const origins = corsOrigin.split(',').map((origin) => origin.trim());
+  if (origins.some((origin) => !origin || origin === '*')) {
+    throw new Error(
+      'CORS_ORIGIN must contain explicit comma-separated origins',
+    );
+  }
+  for (const origin of origins) {
+    let parsedOrigin: URL;
+    try {
+      parsedOrigin = new URL(origin);
+    } catch {
+      throw new Error(`Invalid origin in CORS_ORIGIN: ${origin}`);
+    }
+    if (!['http:', 'https:'].includes(parsedOrigin.protocol)) {
+      throw new Error(`Invalid protocol in CORS_ORIGIN: ${origin}`);
+    }
+  }
+
+  return {
+    ...config,
+    PORT: port,
+    CORS_ORIGIN: corsOrigin,
+  };
+}
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
