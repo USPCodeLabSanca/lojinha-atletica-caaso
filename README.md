@@ -21,12 +21,30 @@ Pellentesque luctus laoreet blandit. Fusce massa est, fermentum sit amet aliquet
 <!-- Descreva em detalhes como fazer o projeto rodar localmente, incluindo as depedências que devem ser instaladas. -->
 <!-- É interessante utilizar blocos de código nessa seção para mostrar os comandos que devem ser executados. -->
 ## 📝 Como Rodar
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque vel ullamcorper nisi. Pellentesque luctus laoreet blandit. Fusce massa est, fermentum sit amet aliquet ut, viverra ut neque:
-```javascript
-let lorem = "ipsum"
-let dolor = "sit amet"
+
+Este projeto utiliza **pnpm** como gerenciador de pacotes. Certifique-se de ter o pnpm instalado:
+
+```bash
+npm install -g pnpm
 ```
-Quisque imperdiet faucibus lacus, ut fringilla neque bibendum vitae.
+
+Para instalar as dependências:
+
+```bash
+pnpm install
+```
+
+Para rodar o projeto em modo de desenvolvimento:
+
+```bash
+pnpm --filter frontend dev
+```
+
+Para construir o projeto:
+
+```bash
+pnpm --filter frontend build
+```
 
 <!-- Descreva o processo de contribuir para o projeto: issues, pull requests, etc... -->
 <!-- Para projetos maiores, é interessante ter linkado aqui um documento de contribuição com ainda mais detalhes. -->
