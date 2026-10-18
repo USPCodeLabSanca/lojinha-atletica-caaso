@@ -1,3 +1,7 @@
 packages:
   - 'frontend'
   - 'back-end'
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: false
+  prisma: true
