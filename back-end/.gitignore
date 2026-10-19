@@ -45,6 +45,13 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# Prisma
+prisma/*.db
+.agents/
+.claude/
+.cursor/
+.devin/
+
 # temp directory
 .temp
 .tmp
