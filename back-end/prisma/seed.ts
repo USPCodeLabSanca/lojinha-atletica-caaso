@@ -5,6 +5,7 @@ import { PrismaClient } from "../src/generated/prisma/client.js";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
+// Dados fictícios para desenvolvimento; não configuram autenticação ou permissões.
 const users = [
   { email: "admin@loja.com", name: "Admin" },
   { email: "ana@loja.com", name: "Ana Souza" },
@@ -55,10 +56,11 @@ const products = [
   }
 ];
 
+/** Mantém usuários por e-mail e recria o catálogo em um banco de desenvolvimento. */
 async function main() {
   console.log('Starting seed...');
 
-  // Seed users
+  // Reexecutar não duplica usuários nem modifica registros que já existem.
   for (const user of users) {
     await prisma.user.upsert({
       where: { email: user.email },
@@ -68,7 +70,9 @@ async function main() {
   }
   console.log(`Seed concluído: ${users.length} usuários`);
 
-  // Seed products
+  // Substitui todos os produtos, gerando novos IDs. Não executar com pedidos:
+  // as referências de OrderItem impedem excluir produtos utilizados em compras.
+  // As operações deste seed não estão agrupadas em uma transação.
   await prisma.product.deleteMany();
   const createdProducts = await prisma.product.createMany({
     data: products

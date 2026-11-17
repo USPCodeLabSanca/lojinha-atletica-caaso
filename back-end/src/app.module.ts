@@ -3,7 +3,11 @@ import { ConfigModule } from '@nestjs/config';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
+import { validatePaymentEnvironment } from './payments/infinitepay.config.js';
 
+/** Normaliza as variáveis de ambiente e interrompe o início se forem inválidas. */
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -33,12 +37,16 @@ function validateEnvironment(config: Record<string, unknown>) {
     ...config,
     PORT: port,
     CORS_ORIGIN: corsOrigin,
+    ...validatePaymentEnvironment(config),
   };
 }
 
+/** Compõe os módulos de negócio e disponibiliza a configuração globalmente. */
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    OrdersModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

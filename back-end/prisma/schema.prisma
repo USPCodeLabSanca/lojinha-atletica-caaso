@@ -1,7 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Modelo de persistência da loja. A conexão é definida em prisma.config.ts.
+// O cliente gerado em src/generated/prisma não deve ser editado manualmente.
 
 generator client {
   provider = "prisma-client"
@@ -12,20 +10,103 @@ datasource db {
   provider = "postgresql"
 }
 
+/// Cadastro básico, ainda sem vínculo com pedidos ou autenticação nesta API.
 model User {
   id    Int     @id @default(autoincrement())
   email String  @unique
   name  String?
 }
 
+/// Catálogo atual; alterações de nome/preço não modificam itens já comprados.
 model Product {
-  id          String   @id @default(cuid())
+  id          String      @id @default(cuid())
   name        String
   description String?
+  /// Preço em reais; OrdersService converte para centavos ao criar o pedido.
   price       Float
-  stock       Int      @default(0)
+  /// Quantidade cadastrada; o fluxo de pedidos ainda não reserva nem baixa estoque.
+  stock       Int         @default(0)
   imageUrl    String?
   category    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  /// Estado previsto no modelo, sem rota de cancelamento implementada.
+  CANCELED
+}
+
+enum PaymentStatus {
+  /// Tentativa em curso; impede uma segunda criação concorrente.
+  CREATING
+  /// Link disponível, aguardando confirmação do provedor.
+  PENDING
+  /// Transação confirmada com o pedido na mesma transação de banco.
+  PAID
+  /// Rejeição explícita do provedor; uma nova tentativa é permitida.
+  CREATION_FAILED
+  /// Resultado ambíguo; exige reconciliação antes de outra criação.
+  CREATION_UNKNOWN
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+}
+
+/// Pedido de visitante, identificado por UUID, sem associação a User.
+model Order {
+  id         String      @id @default(uuid())
+  status     OrderStatus @default(PENDING)
+  /// Soma de quantity * unitPriceCents, em centavos inteiros.
+  totalCents Int
+  /// Instante da confirmação local, não uma data enviada pelo provedor.
+  paidAt     DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  items      OrderItem[]
+  payment    Payment?
+}
+
+/// Fotografia do nome e preço do produto na compra; relações impedem exclusão
+/// do pedido/produto enquanto existirem itens que os referenciem.
+model OrderItem {
+  id             String  @id @default(uuid())
+  orderId        String
+  productId      String
+  /// Nome do produto no momento de criação do pedido.
+  description    String
+  quantity       Int
+  unitPriceCents Int
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/// Um pagamento por pedido; campos de confirmação ficam nulos antes do webhook.
+model Payment {
+  id              String         @id @default(uuid())
+  /// A unicidade arbitra tentativas concorrentes de criar o primeiro pagamento.
+  orderId         String         @unique
+  status          PaymentStatus  @default(CREATING)
+  /// Valor esperado da compra, usado para validar a confirmação externa.
+  amountCents     Int
+  checkoutUrl     String?
+  /// Impede que a mesma transação confirme pagamentos de pedidos diferentes.
+  transactionNsu  String?        @unique
+  invoiceSlug     String?
+  method          PaymentMethod?
+  /// Valor efetivamente pago segundo payment_check; pode diferir do esperado.
+  paidAmountCents Int?
+  installments    Int?
+  paidAt          DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  order           Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
 }
