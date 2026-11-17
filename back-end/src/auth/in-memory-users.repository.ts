@@ -1,6 +1,6 @@
 //Repositorio de usuarios em memoria, aguardando finalização do banco
 
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 
 import { UsersRepository } from './users.repository.js';
 import type { CreateUserData, User } from './users.repository.js';
@@ -21,6 +21,14 @@ export class InMemoryUsersRepository extends UsersRepository {
   }
 
   async create(data: CreateUserData): Promise<User> {
+    const existingUser = this.users.find(
+      (user) => user.email === data.email,
+    );
+
+    if (existingUser) {
+      throw new ConflictException('E-mail já cadastrado');
+    }
+
     const user: User = {
       ...data,
       id: this.nextId,
