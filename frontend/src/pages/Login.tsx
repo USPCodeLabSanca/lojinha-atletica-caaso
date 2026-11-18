@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { authService } from '../services/auth.service';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { signIn } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,18 +14,14 @@ export default function Login() {
     password?: string;
     general?: string;
   }>({});
-  const { signIn } = useAuth();
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
 
-    if (!email) {
+    if (!email.trim()) {
       newErrors.email = 'O e-mail é obrigatório.';
-    } else if (!/^[a-zA-Z0-9._%+-]+@usp\.br$/.test(email)) {
-      // Validando se o email é USP
+    } else if (!/^[a-zA-Z0-9._%+-]+@usp\.br$/.test(email.trim())) {
       newErrors.email = 'Informe um e-mail institucional válido (@usp.br).';
-
-      // TODO else if validando se já existe no banco de dados
     }
 
     if (!password) {
@@ -40,6 +36,7 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -58,9 +55,9 @@ export default function Login() {
   };
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-black px-4">
-      <div className="w-full max-w-md rounded-2xl bg-zinc-950 p-8 shadow-2xl border border-yellow-500/30">
-        <h2 className="text-3xl font-bold text-center text-white mb-6">
+    <div className="flex h-screen w-screen items-center justify-center bg-[#151515] px-4">
+      <div className="w-full max-w-md rounded-2xl bg-[#292929] p-8 shadow-2xl border border-[#F5C518]/30">
+        <h2 className="text-3xl font-bold text-center text-[#FFFDF7] mb-6">
           Entrar na Conta
         </h2>
 
@@ -72,7 +69,7 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               E-mail
             </label>
             <input
@@ -82,17 +79,17 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="seuemail@usp.br"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.email
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               Senha
             </label>
             <input
@@ -102,10 +99,10 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.password
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
@@ -114,7 +111,7 @@ export default function Login() {
           <div className="flex justify-end">
             <Link
               to="/forgot-password"
-              className="text-sm text-yellow-400 hover:underline hover:text-yellow-300"
+              className="text-sm text-[#F5C518] hover:underline hover:text-[#FFDE21]"
             >
               Esqueci minha senha
             </Link>
@@ -123,11 +120,11 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-lg bg-yellow-400 py-2.5 font-bold text-black transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full rounded-lg bg-[#F5C518] py-2.5 font-bold text-[#151515] transition hover:bg-[#FFDE21] focus:outline-none focus:ring-2 focus:ring-[#FFDE21] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-black" viewBox="0 0 24 24" fill="none">
+                <svg className="animate-spin h-5 w-5 text-[#151515]" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -139,9 +136,9 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-400">
+        <p className="mt-6 text-center text-sm text-[#E8E5DA]/80">
           Ainda não tem uma conta?{' '}
-          <Link to="/register" className="font-semibold text-yellow-400 hover:underline hover:text-yellow-300">
+          <Link to="/register" className="font-semibold text-[#F5C518] hover:underline hover:text-[#FFDE21]">
             Cadastre-se
           </Link>
         </p>

@@ -10,10 +10,10 @@ function Dashboard() {
     // TODO: Por enquanto adicionei apenas uma tela de carregamento provisória
     // Quando tiver as proximas telas ir alterando...
     // Descartável quando pronto
-    <div className="flex flex-col items-center justify-center h-screen w-screen bg-black text-white gap-4">
+    <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#151515] text-[#FFFDF7] gap-4">
       {/* Emote/Ícone de Loading */}
       <svg
-        className="animate-spin h-10 w-10 text-yellow-400"
+        className="animate-spin h-10 w-10 text-[#F5C518]"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
@@ -33,7 +33,7 @@ function Dashboard() {
         ></path>
       </svg>
 
-      <h1 className="text-3xl font-bold text-yellow-400">Raça CAASO</h1>
+      <h1 className="text-3xl font-bold text-[#F5C518]">Raça CAASO</h1>
     </div>
   );
 }

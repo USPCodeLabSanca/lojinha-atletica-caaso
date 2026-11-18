@@ -26,9 +26,9 @@ export default function Register() {
       newErrors.name = 'O nome é obrigatório.';
     }
 
-    if (!email) {
+    if (!email.trim()) {
       newErrors.email = 'O e-mail é obrigatório.';
-    } else if (!/^[a-zA-Z0-9._%+-]+@usp\.br$/.test(email)) {
+    } else if (!/^[a-zA-Z0-9._%+-]+@usp\.br$/.test(email.trim())) {
       // Validando se o email é USP
       newErrors.email = 'Informe um e-mail institucional válido (@usp.br).';
     }
@@ -58,7 +58,7 @@ export default function Register() {
     try {
       await authService.register({
         name: name.trim(),
-        email,
+        email: email.trim(),
         password,
       });
       // Redireciona para a tela de login após cadastrar
@@ -73,9 +73,9 @@ export default function Register() {
   };
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-black px-4">
-      <div className="w-full max-w-md rounded-2xl bg-zinc-950 p-8 shadow-2xl border border-yellow-500/30">
-        <h2 className="text-3xl font-bold text-center text-white mb-6">Criar Conta</h2>
+    <div className="flex h-screen w-screen items-center justify-center bg-[#151515] px-4">
+      <div className="w-full max-w-md rounded-2xl bg-[#292929] p-8 shadow-2xl border border-[#F5C518]/30">
+        <h2 className="text-3xl font-bold text-center text-[#FFFDF7] mb-6">Criar Conta</h2>
 
         {errors.general && (
           <div className="mb-4 rounded-lg bg-red-500/10 border border-red-500/50 p-3 text-sm text-red-400">
@@ -86,7 +86,7 @@ export default function Register() {
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {/* Nome */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="name" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               Nome Completo
             </label>
             <input
@@ -96,10 +96,10 @@ export default function Register() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Seu nome"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.name
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name}</p>}
@@ -107,7 +107,7 @@ export default function Register() {
 
           {/* E-mail */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               E-mail
             </label>
             <input
@@ -117,10 +117,10 @@ export default function Register() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="seuemail@usp.br"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.email
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
@@ -128,7 +128,7 @@ export default function Register() {
 
           {/* Senha */}
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               Senha
             </label>
             <input
@@ -138,10 +138,10 @@ export default function Register() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.password
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
@@ -149,7 +149,7 @@ export default function Register() {
 
           {/* Confirmar Senha */}
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#E8E5DA] mb-1">
               Confirmar Senha
             </label>
             <input
@@ -159,10 +159,10 @@ export default function Register() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
               disabled={isLoading}
-              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg bg-[#151515] px-4 py-2 text-[#FFFDF7] placeholder-[#62625E] border transition focus:outline-none focus:ring-2 ${
                 errors.confirmPassword
                   ? 'border-red-500 focus:ring-red-500'
-                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+                  : 'border-[#62625E]/50 focus:border-[#F5C518] focus:ring-[#F5C518]'
               }`}
             />
             {errors.confirmPassword && (
@@ -173,11 +173,11 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-lg bg-yellow-400 py-2.5 font-bold text-black transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+            className="w-full rounded-lg bg-[#F5C518] py-2.5 font-bold text-[#151515] transition hover:bg-[#FFDE21] focus:outline-none focus:ring-2 focus:ring-[#FFDE21] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
           >
             {isLoading ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-black" viewBox="0 0 24 24" fill="none">
+                <svg className="animate-spin h-5 w-5 text-[#151515]" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -189,9 +189,9 @@ export default function Register() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-400">
+        <p className="mt-6 text-center text-sm text-[#E8E5DA]/80">
           Já tem uma conta?{' '}
-          <Link to="/login" className="font-semibold text-yellow-400 hover:underline hover:text-yellow-300">
+          <Link to="/login" className="font-semibold text-[#F5C518] hover:underline hover:text-[#FFDE21]">
             Entrar
           </Link>
         </p>
