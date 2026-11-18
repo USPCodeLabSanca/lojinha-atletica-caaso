@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import type { SubmitEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { authService } from '../services/auth.service';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -30,9 +31,6 @@ export default function Register() {
     } else if (!/^[a-zA-Z0-9._%+-]+@usp\.br$/.test(email)) {
       // Validando se o email é USP
       newErrors.email = 'Informe um e-mail institucional válido (@usp.br).';
-
-      // TODO else if validando se já existe no banco de dados
-      
     }
 
     if (!password) {
@@ -49,7 +47,7 @@ export default function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: SubmitEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!validateForm()) return;
@@ -58,13 +56,17 @@ export default function Register() {
     setErrors({});
 
     try {
-      // Simulação da chamada da API de cadastro
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
+      await authService.register({
+        name: name.trim(),
+        email,
+        password,
+      });
       // Redireciona para a tela de login após cadastrar
       navigate('/login');
-    } catch {
-      setErrors({ general: 'Erro ao criar conta. Tente novamente mais tarde.' });
+    } catch (err) {
+      setErrors({
+        general: err instanceof Error ? err.message : 'Erro ao criar conta.',
+      });
     } finally {
       setIsLoading(false);
     }

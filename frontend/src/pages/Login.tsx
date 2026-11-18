@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import type { SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { authService } from '../services/auth.service';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+    general?: string;
+  }>({});
+  const { signIn } = useAuth();
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -32,25 +38,20 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: SubmitEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!validateForm()) return;
 
     setIsLoading(true);
     setErrors({});
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // TODO Fazer a procura no banco de dados para a vaidação
-      // Esse if vai ser substituido pela busca no banco
-      if (email === 'useremail@usp.br' && password === '123456') {
-        navigate('/dashboard');
-      } else {
-        setErrors({ general: 'E-mail ou senha incorretos.' });
-      }
-    } catch {
-      setErrors({ general: 'Ocorreu um erro ao tentar entrar. Tente novamente.' });
+      await signIn({ email: email.trim(), password });
+      navigate('/');
+    } catch (err) {
+      setErrors({
+        general: err instanceof Error ? err.message : 'Erro ao realizar login.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -58,93 +59,93 @@ export default function Login() {
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-black px-4">
-        <div className="w-full max-w-md rounded-2xl bg-zinc-950 p-8 shadow-2xl border border-yellow-500/30">
+      <div className="w-full max-w-md rounded-2xl bg-zinc-950 p-8 shadow-2xl border border-yellow-500/30">
         <h2 className="text-3xl font-bold text-center text-white mb-6">
-            Entrar na Conta
+          Entrar na Conta
         </h2>
 
         {errors.general && (
-            <div className="mb-4 rounded-lg bg-red-500/10 border border-red-500/50 p-3 text-sm text-red-400">
+          <div className="mb-4 rounded-lg bg-red-500/10 border border-red-500/50 p-3 text-sm text-red-400">
             {errors.general}
-            </div>
+          </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <div>
+          <div>
             <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-1">
-                E-mail
+              E-mail
             </label>
             <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seuemail@usp.br"
-                disabled={isLoading}
-                className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="seuemail@usp.br"
+              disabled={isLoading}
+              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
                 errors.email
-                    ? 'border-red-500 focus:ring-red-500'
-                    : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
-                }`}
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+              }`}
             />
             {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email}</p>}
-            </div>
+          </div>
 
-            <div>
+          <div>
             <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-1">
-                Senha
+              Senha
             </label>
             <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                disabled={isLoading}
-                className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              disabled={isLoading}
+              className={`w-full rounded-lg bg-zinc-900 px-4 py-2 text-white placeholder-zinc-500 border transition focus:outline-none focus:ring-2 ${
                 errors.password
-                    ? 'border-red-500 focus:ring-red-500'
-                    : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
-                }`}
+                  ? 'border-red-500 focus:ring-red-500'
+                  : 'border-zinc-800 focus:border-yellow-400 focus:ring-yellow-400'
+              }`}
             />
             {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
-            </div>
+          </div>
 
-            <div className="flex justify-end">
+          <div className="flex justify-end">
             <Link
-                to="/forgot-password"
-                className="text-sm text-yellow-400 hover:underline hover:text-yellow-300"
+              to="/forgot-password"
+              className="text-sm text-yellow-400 hover:underline hover:text-yellow-300"
             >
-                Esqueci minha senha
+              Esqueci minha senha
             </Link>
-            </div>
+          </div>
 
-            <button
+          <button
             type="submit"
             disabled={isLoading}
             className="w-full rounded-lg bg-yellow-400 py-2.5 font-bold text-black transition hover:bg-yellow-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
+          >
             {isLoading ? (
-                <>
+              <>
                 <svg className="animate-spin h-5 w-5 text-black" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
                 <span>Entrando...</span>
-                </>
+              </>
             ) : (
-                'Entrar'
+              'Entrar'
             )}
-            </button>
+          </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-zinc-400">
-            Ainda não tem uma conta?{' '}
-            <Link to="/register" className="font-semibold text-yellow-400 hover:underline hover:text-yellow-300">
+          Ainda não tem uma conta?{' '}
+          <Link to="/register" className="font-semibold text-yellow-400 hover:underline hover:text-yellow-300">
             Cadastre-se
-            </Link>
+          </Link>
         </p>
-        </div>
+      </div>
     </div>
-    );
+  );
 }
