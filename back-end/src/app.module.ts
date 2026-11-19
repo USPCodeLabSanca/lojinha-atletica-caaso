@@ -3,11 +3,17 @@ import { ConfigModule } from '@nestjs/config';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535');
+  }
+
+  const jwtSecret = String(config.JWT_SECRET ?? '');
+  if (jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must contain at least 32 characters');
   }
 
   const corsOrigin = String(config.CORS_ORIGIN ?? 'http://localhost:5173');
@@ -33,12 +39,14 @@ function validateEnvironment(config: Record<string, unknown>) {
     ...config,
     PORT: port,
     CORS_ORIGIN: corsOrigin,
+    JWT_SECRET: jwtSecret,
   };
 }
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
