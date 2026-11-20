@@ -1,0 +1,52 @@
+import { ConflictException, Injectable } from '@nestjs/common';
+import * as argon2 from 'argon2';
+import { createHash, randomBytes } from 'node:crypto';
+import { RegisterDto } from './register.dto.js';
+import { UsersRepository } from './users.repository.js';
+
+@Injectable()
+export class AuthService {
+  constructor(private readonly usersRepository: UsersRepository) {}
+
+  async register(dto: RegisterDto) {
+    const email = dto.email.trim().toLowerCase();
+
+    const existingUser = await this.usersRepository.findByEmail(email);
+
+    if (existingUser) {
+      throw new ConflictException('E-mail já cadastrado');
+    }
+
+    const passwordHash = await argon2.hash(dto.password, {
+      type: argon2.argon2id,
+      memoryCost: 65536, //64 MiB por operação
+      timeCost: 3, // 3 execuções
+      parallelism: 1,
+    });
+
+    const emailVerificationToken = randomBytes(32).toString('hex');
+
+    const emailVerificationTokenHash = createHash('sha256')
+      .update(emailVerificationToken)
+      .digest('hex');
+
+      const emailVerificationExpiresAt = new Date(
+        Date.now() + 24 * 60 * 60 * 1000 //Validade de 24 horas
+      ); 
+
+    const user = await this.usersRepository.create({
+      name: dto.name.trim(),
+      email,
+      passwordHash,
+      emailVerificationTokenHash,
+      emailVerificationExpiresAt
+    });
+
+    return{
+      id: user.id,
+      name: user.name,
+      email: user.email, 
+      emailVerified: user.emailVerified
+    };
+  }
+}

@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
@@ -39,6 +40,7 @@ function validateEnvironment(config: Record<string, unknown>) {
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
