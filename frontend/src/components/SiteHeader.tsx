@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import { Link } from 'react-router';
 import { Icon } from './Icon'
 import caasoLogo from '../assets/caaso-logo.png'
 
@@ -47,9 +48,10 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
           {loginHref ? (
             <a className="header-action" href={loginHref}><Icon name="user" size={21} /><span>Entrar</span></a>
           ) : (
-            <span className="header-action is-unavailable" title="Integração com login será feita em outra issue" aria-label="Login em desenvolvimento">
-              <Icon name="user" size={21} /><span>Entrar</span>
-            </span>
+            <Link className="header-action" to="/login">
+              <Icon name="user" size={21} />
+              <span>Entrar</span>
+            </Link>
           )}
           {cartHref ? (
             <a className="header-action" href={cartHref}><Icon name="cart" size={22} /><span>Carrinho</span></a>
