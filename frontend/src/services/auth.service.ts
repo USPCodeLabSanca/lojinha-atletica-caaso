@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { apiFetch } from './api';
 
 export interface AuthResponse {
   access_token: string;
@@ -8,6 +8,13 @@ export interface AuthResponse {
     name: string | null;
     role: 'USER' | 'ADMIN';
   };
+}
+
+export interface RegisterResponse {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
 }
 
 export interface RegisterPayload {
@@ -21,35 +28,18 @@ export interface LoginPayload {
   password: string;
 }
 
-async function handleResponse<T>(response: Response): Promise<T> {
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const errorMessage = Array.isArray(data.message)
-      ? data.message[0]
-      : data.message || 'Erro ao processar requisição.';
-    throw new Error(errorMessage);
-  }
-
-  return data as T;
-}
-
 export const authService = {
-  async register(payload: RegisterPayload) {
-    const response = await fetch(`${API_URL}/auth/register`, {
+  register(payload: RegisterPayload): Promise<RegisterResponse> {
+    return apiFetch<RegisterResponse>('/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    return handleResponse<{ message: string; user: AuthResponse['user'] }>(response);
   },
 
-  async login(payload: LoginPayload): Promise<AuthResponse> {
-    const response = await fetch(`${API_URL}/auth/login`, {
+  login(payload: LoginPayload): Promise<AuthResponse> {
+    return apiFetch<AuthResponse>('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    return handleResponse<AuthResponse>(response);
   },
 };
