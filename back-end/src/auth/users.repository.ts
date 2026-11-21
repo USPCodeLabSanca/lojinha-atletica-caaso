@@ -6,6 +6,7 @@ export interface User {
   emailVerified: boolean;
   emailVerificationTokenHash: string;
   emailVerificationExpiresAt: Date;
+  role: 'USER' | 'ADMIN';
 }
 
 export interface CreateUserData {

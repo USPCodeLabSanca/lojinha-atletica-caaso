@@ -33,6 +33,7 @@ export class InMemoryUsersRepository extends UsersRepository {
       ...data,
       id: this.nextId,
       emailVerified: false,
+      role: 'USER',
     };
 
     this.users.push(user);
