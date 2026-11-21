@@ -1,12 +1,35 @@
-import { Route, Routes } from 'react-router'
-import HomePage from './routes/HomePage/homepage'
+import { Navigate, Route, Routes } from 'react-router';
+import HomePage from './routes/HomePage/homepage';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 
-function App() {
+import { AuthProvider } from './contexts/AuthContext';
+import { PrivateRoute } from './components/PrivateRoute';
+
+export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-    </Routes>
-  )
-}
+    <AuthProvider>
+      <Routes>
+        {/* Rotas públicas */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-export default App
+        {/* Rotas para qualquer usuário logado */}
+        <Route element={<PrivateRoute />}>
+          <Route path="/" element={<HomePage />} />
+        </Route>
+
+        {/* Rotas exclusivas de ADMIN */}
+        {/* Não implementado ainda */}
+        <Route element={<PrivateRoute requiredRole="ADMIN" />}>
+          <Route path="/admin" element={<div>Painel Admin</div>} />
+        </Route>
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
+  );
+}
