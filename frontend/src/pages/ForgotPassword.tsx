@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router';
+import { authService } from '../services/auth.service';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -31,8 +32,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      // Simulação do envio de e-mail de recuperação
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await authService.forgotPassword({email: email.trim(),});
       setSuccess(true);
     } catch {
       setError('Erro ao enviar o e-mail de recuperação. Tente novamente.');
@@ -59,7 +59,7 @@ export default function ForgotPassword() {
         {success ? (
           <div className="space-y-6">
             <div className="rounded-xl bg-green-500/10 border border-green-500/40 p-4 text-center text-sm text-green-400">
-              Enviamos um link de redefinição para <strong>{email.trim()}</strong>. Verifique sua caixa de entrada e spam.
+              Caso exista uma conta vinculada a <strong>{email.trim()}</strong>, enviaremos um link para redefinir sua senha. Verifique sua caixa de entrada e spam.
             </div>
 
             <Link

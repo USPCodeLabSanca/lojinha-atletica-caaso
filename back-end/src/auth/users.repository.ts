@@ -6,6 +6,8 @@ export interface User {
   emailVerified: boolean;
   emailVerificationTokenHash: string;
   emailVerificationExpiresAt: Date;
+  passwordResetTokenHash: string | null;
+  passwordResetExpiresAt: Date | null;
   role: 'USER' | 'ADMIN';
 }
 
@@ -21,4 +23,19 @@ export abstract class UsersRepository {
   abstract findByEmail(email: string): Promise<User | null>;
 
   abstract create(data: CreateUserData): Promise<User>;
+
+  abstract savePasswordResetToken(
+    userId: number,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void>;
+
+  abstract findByPasswordResetTokenHash(
+    tokenHash: string,
+  ): Promise<User | null>;
+
+  abstract updatePasswordAndClearResetToken(
+    userId: number,
+    passwordHash: string,
+  ): Promise<void>;
 }

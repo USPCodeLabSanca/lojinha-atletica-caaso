@@ -9,12 +9,16 @@ import { JwtService } from '@nestjs/jwt';
 import { RegisterDto } from './register.dto.js';
 import { LoginDto } from './login.dto.js';
 import { UsersRepository } from './users.repository.js';
+import { ForgotPasswordDto } from './forgot-password.dto.js';
+import { ResetPasswordDto } from './reset-password.dto.js';
+import { EmailService } from './email/email.service.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly jwtService: JwtService,
+    private readonly emailService: EmailService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -90,6 +94,68 @@ export class AuthService {
         name: user.name,
         role: user.role,
       },
+    };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.usersRepository.findByEmail(email);
+
+    if (!user) {
+      return {
+        message: 'Caso exista uma conta vinculada a esse e-mail, enviaremos um link para redefinir sua senha.',
+      };
+    }
+
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await this.usersRepository.savePasswordResetToken(
+      user.id,
+      tokenHash,
+      expiresAt,
+    );
+
+    await this.emailService.sendPasswordResetEmail(
+      email,
+      token,
+    );
+
+    return {
+      message: 'Caso exista uma conta vinculada a esse e-mail, enviaremos um link para redefinir sua senha.',
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const tokenHash = createHash('sha256')
+      .update(dto.token)
+      .digest('hex');
+
+    const user =
+      await this.usersRepository.findByPasswordResetTokenHash(tokenHash);
+
+    if (!user || !user.passwordResetExpiresAt || user.passwordResetExpiresAt.getTime() <= Date.now()) {
+      throw new UnauthorizedException('Token inválido ou expirado');
+    }
+
+    const passwordHash = await argon2.hash(dto.newPassword, {
+      type: argon2.argon2id,
+      memoryCost: 65536,
+      timeCost: 3,
+      parallelism: 1,
+    });
+
+    await this.usersRepository.updatePasswordAndClearResetToken(
+      user.id,
+      passwordHash,
+    );
+
+    return {
+      message: 'Senha redefinida com sucesso.',
     };
   }
 }

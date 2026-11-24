@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { UsersRepository } from './users.repository.js';
 import { InMemoryUsersRepository } from './in-memory-users.repository.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EmailService } from './email/email.service.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
   controllers: [AuthController],
   providers: [
     AuthService,
+    EmailService,
     {
       provide: UsersRepository,
       useClass: InMemoryUsersRepository,

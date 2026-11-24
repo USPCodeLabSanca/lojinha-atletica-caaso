@@ -1,6 +1,4 @@
-// Repositório de usuários em memória, aguardando finalização do banco
-
-import { ConflictException, Injectable } from '@nestjs/common';
+import {ConflictException, Injectable, NotFoundException,} from '@nestjs/common';
 
 import { UsersRepository } from './users.repository.js';
 import type { CreateUserData, User } from './users.repository.js';
@@ -13,11 +11,7 @@ export class InMemoryUsersRepository extends UsersRepository {
   async findByEmail(email: string): Promise<User | null> {
     const user = this.users.find((user) => user.email === email);
 
-    if (!user) {
-      return null;
-    }
-
-    return user;
+    return user ?? null;
   }
 
   async create(data: CreateUserData): Promise<User> {
@@ -33,6 +27,8 @@ export class InMemoryUsersRepository extends UsersRepository {
       ...data,
       id: this.nextId,
       emailVerified: false,
+      passwordResetTokenHash: null,
+      passwordResetExpiresAt: null,
       role: 'USER',
     };
 
@@ -40,5 +36,45 @@ export class InMemoryUsersRepository extends UsersRepository {
     this.nextId++;
 
     return user;
+  }
+
+  async savePasswordResetToken(
+    userId: number,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    const user = this.users.find((user) => user.id === userId);
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    user.passwordResetTokenHash = tokenHash;
+    user.passwordResetExpiresAt = expiresAt;
+  }
+
+  async findByPasswordResetTokenHash(
+    tokenHash: string,
+  ): Promise<User | null> {
+    const user = this.users.find(
+      (user) => user.passwordResetTokenHash === tokenHash,
+    );
+
+    return user ?? null;
+  }
+
+  async updatePasswordAndClearResetToken(
+    userId: number,
+    passwordHash: string,
+  ): Promise<void> {
+    const user = this.users.find((user) => user.id === userId);
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    user.passwordHash = passwordHash;
+    user.passwordResetTokenHash = null;
+    user.passwordResetExpiresAt = null;
   }
 }
