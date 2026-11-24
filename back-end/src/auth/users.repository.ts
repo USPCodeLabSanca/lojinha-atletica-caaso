@@ -4,8 +4,8 @@ export interface User {
   email: string;
   passwordHash: string;
   emailVerified: boolean;
-  emailVerificationTokenHash: string;
-  emailVerificationExpiresAt: Date;
+  emailVerificationTokenHash: string | null;
+  emailVerificationExpiresAt: Date | null;
   passwordResetTokenHash: string | null;
   passwordResetExpiresAt: Date | null;
   role: 'USER' | 'ADMIN';

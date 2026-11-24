@@ -8,7 +8,6 @@ export class ForgotPasswordDto {
     }
     return value;
   })
-  
   @IsEmail()
   @MaxLength(254)
   @Matches(/^[^@\s]+@usp\.br$/, {

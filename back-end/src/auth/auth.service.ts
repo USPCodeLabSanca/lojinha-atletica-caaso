@@ -82,6 +82,7 @@ export class AuthService {
 
     const payload = {
       sub: user.id,
+      role: user.role,
     };
 
     const access_token = await this.jwtService.signAsync(payload);
