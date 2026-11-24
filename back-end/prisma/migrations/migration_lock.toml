@@ -1,0 +1,3 @@
+# This file is automatically maintained by Prisma.
+# It should be committed to version control.
+provider = "postgresql"
