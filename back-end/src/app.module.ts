@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ProductsModule } from './products/products.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
@@ -30,6 +31,7 @@ function validateEnvironment(config: Record<string, unknown>) {
       'CORS_ORIGIN must contain explicit comma-separated origins',
     );
   }
+
   for (const origin of origins) {
     let parsedOrigin: URL;
     try {
@@ -37,6 +39,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     } catch {
       throw new Error(`Invalid origin in CORS_ORIGIN: ${origin}`);
     }
+
     if (!['http:', 'https:'].includes(parsedOrigin.protocol)) {
       throw new Error(`Invalid protocol in CORS_ORIGIN: ${origin}`);
     }
@@ -57,6 +60,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     PrismaModule,
     AuthModule,
     ProductsModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -106,16 +106,18 @@ describe('PrismaProductsRepository', () => {
       data,
     });
 
-    expect(result.stock).toBe(10);
+    expect(result?.stock).toBe(10);
   });
 
   it('deve excluir produto', async () => {
     prisma.product.delete.mockResolvedValue(dbProduct);
 
-    await repository.delete('clx123abc');
+    const result = await repository.delete('clx123abc');
 
     expect(prisma.product.delete).toHaveBeenCalledWith({
       where: { id: 'clx123abc' },
     });
+
+    expect(result).toBe(true);
   });
 });
