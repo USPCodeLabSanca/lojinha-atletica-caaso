@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent } from 'react'
 import { Link } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 import { CartDrawer } from '../routes/CartDrawer/CartDrawer';
+import { useCart } from '../contexts/CartContext'
 import { Icon } from './Icon'
 import caasoLogo from '../assets/caaso-logo.png'
 
@@ -14,7 +15,7 @@ type Props = {
 
 export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref }: Props) {
   const { user, signOut } = useAuth();
-  const [isCartOpen, setIsCartOpen] = useState(false)
+  const { items, totalItems, isOpen, openCart, closeCart } = useCart()
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSearchSubmit()
@@ -74,15 +75,15 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref }
               <span>Entrar</span>
             </Link>
           )}
-          <button
+         <button
             type="button"
             className="header-action"
-            onClick={() => setIsCartOpen(true)}
+            onClick={openCart}
             style={{ background: 'transparent', border: 0, cursor: 'pointer', color: 'inherit' }}
             aria-label="Abrir carrinho"
           >
             <Icon name="cart" size={22} />
-            <span>Carrinho</span>
+            <span>Carrinho {totalItems > 0 ? `(${totalItems})` : ''}</span>
           </button>
         </nav>
       </div>
@@ -94,7 +95,7 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref }
           <span className="secondary-nav-note">Vista o orgulho de ser CAASO.</span>
         </div>
       </nav>
-      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <CartDrawer isOpen={isOpen} onClose={closeCart} items={items} />
     </header>
   )
 }
