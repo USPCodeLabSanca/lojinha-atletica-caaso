@@ -106,6 +106,9 @@ describe('PrismaProductsRepository', () => {
       data,
     });
 
+    if (!result) {
+      throw new Error('Produto não foi atualizado');
+    }
     expect(result.stock).toBe(10);
   });
 

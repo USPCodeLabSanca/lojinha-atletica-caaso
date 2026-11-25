@@ -87,7 +87,10 @@ describe('ProductsService', () => {
     const result = await service.update('clx123abc', data);
 
     expect(repository.update).toHaveBeenCalledWith('clx123abc', data);
-    expect(result.stock).toBe(10);
+    expect(result).toEqual({
+      ...product,
+      ...data,
+    });
   });
 
   it('deve impedir atualização de produto inexistente', async () => {
@@ -102,7 +105,7 @@ describe('ProductsService', () => {
 
   it('deve excluir produto', async () => {
     repository.findById.mockResolvedValue(product);
-    repository.delete.mockResolvedValue(product);
+    repository.delete.mockResolvedValue(true);
 
     await service.delete('clx123abc');
 

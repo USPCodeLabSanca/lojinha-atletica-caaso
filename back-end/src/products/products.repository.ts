@@ -1,4 +1,4 @@
-import {
+import type {
   CreateProductData,
   Product,
   UpdateProductData,
@@ -14,7 +14,7 @@ export abstract class ProductsRepository {
   abstract update(
     id: string,
     data: UpdateProductData,
-  ): Promise<Product>;
+  ): Promise<Product | null>;
 
-  abstract delete(id: string): Promise<Product>;
+  abstract delete(id: string): Promise<boolean>;
 }
