@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { SiteHeader } from '../../components/SiteHeader'
 import { Hero } from '../../components/Hero'
 import { CategoryNav } from '../../components/CategoryNav'
@@ -17,8 +18,19 @@ function goToProducts() {
 }
 
 function HomePage() {
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('Todas')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
+  const [category, setCategory] = useState(() => searchParams.get('categoria') ?? 'Todas')
+
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.replace('#', '')
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (searchParams.get('q') || searchParams.get('categoria')) {
+      goToProducts()
+    }
+  }, [location.hash, searchParams])
 
   const products = useMemo(() => demoProducts.filter((product) => {
     const matchesCategory = category === 'Todas' || product.category === category ||
@@ -36,6 +48,9 @@ function HomePage() {
   function resetFilters() {
     setSearch('')
     setCategory('Todas')
+    if (searchParams.size > 0) {
+      setSearchParams({}, { replace: true })
+    }
   }
 
   return (

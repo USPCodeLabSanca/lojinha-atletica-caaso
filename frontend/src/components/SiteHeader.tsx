@@ -24,10 +24,10 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
   return (
     <header className="site-header" id="topo">
       <div className="header-inner container">
-        <a className="brand" href="#topo" aria-label="CAASO Store — início">
+        <Link className="brand" to="/" aria-label="CAASO Store — início">
           <img className="brand-logo" src={caasoLogo} alt="" />
           <span className="brand-name">ATLÉTICA <strong>CAASO</strong><small>LOJA OFICIAL</small></span>
-        </a>
+        </Link>
 
         <form className="header-search" role="search" onSubmit={handleSubmit}>
           <Icon name="search" size={19} />
@@ -86,9 +86,9 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
       </div>
       <nav className="secondary-nav" aria-label="Seções da loja">
         <div className="container secondary-nav-inner">
-          <a href="#categorias">Categorias</a>
-          <a href="#campanhas">Campanhas</a>
-          <a href="#produtos">Produtos</a>
+          <Link to="/#categorias">Categorias</Link>
+          <Link to="/#campanhas">Campanhas</Link>
+          <Link to="/#produtos">Produtos</Link>
           <span className="secondary-nav-note">Vista o orgulho de ser CAASO.</span>
         </div>
       </nav>
