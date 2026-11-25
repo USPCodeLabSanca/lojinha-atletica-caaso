@@ -47,15 +47,12 @@ export class AuthService {
       name: dto.name.trim(),
       email,
       passwordHash,
-      emailVerificationTokenHash,
-      emailVerificationExpiresAt,
     });
 
     return {
       id: user.id,
       name: user.name,
       email: user.email,
-      emailVerified: user.emailVerified,
     };
   }
 

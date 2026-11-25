@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-
+import { PrismaModule } from './prisma/prisma.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -9,6 +9,11 @@ function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535');
+  }
+
+  const databaseUrl = String(config.DATABASE_URL ?? '');
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL must be defined');
   }
 
   const jwtSecret = String(config.JWT_SECRET ?? '');
@@ -38,6 +43,7 @@ function validateEnvironment(config: Record<string, unknown>) {
   return {
     ...config,
     PORT: port,
+    DATABASE_URL: databaseUrl,
     CORS_ORIGIN: corsOrigin,
     JWT_SECRET: jwtSecret,
   };
@@ -46,6 +52,7 @@ function validateEnvironment(config: Record<string, unknown>) {
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    PrismaModule,
     AuthModule,
   ],
   controllers: [AppController],
