@@ -75,10 +75,100 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cart-item div {
+.cart-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cart-item-top,
+.cart-item-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cart-item-unit {
+  font-size: 0.8rem;
+  color: #aaaaaa;
+}
+
+.cart-remove-btn {
+  background: transparent;
+  border: 0;
+  color: #888888;
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s;
+}
+
+.cart-remove-btn:hover {
+  color: #ff5c5c;
+}
+
+.cart-item-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #222222;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 0.2rem 0.45rem;
+}
+
+.cart-qty-btn {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.cart-qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cart-qty-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+.cart-item-subtotal {
+  color: #F5C518;
+  font-size: 0.95rem;
+}
+
+.cart-clear-btn {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: transparent;
+  color: #cccccc;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cart-clear-btn:hover {
+  border-color: #ff5c5c;
+  color: #ff5c5c;
 }
 
 .cart-drawer-footer {
@@ -104,4 +194,21 @@
   color: #111111;
   font-weight: 700;
   cursor: pointer;
+}
+
+.cart-clear-btn {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: transparent;
+  color: #cccccc;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cart-clear-btn:hover {
+  border-color: #ff5c5c;
+  color: #ff5c5c;
 }

@@ -1,7 +1,7 @@
-
-import { useState, type FormEvent } from 'react';
+import { type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
+import { useCart } from '../contexts/CartContext';
 import { CartDrawer } from '../routes/CartDrawer/CartDrawer';
 import { Icon } from './Icon';
 import caasoLogo from '../assets/caaso-logo.png';
@@ -20,7 +20,7 @@ export function SiteHeader({
   loginHref,
 }: Props) {
   const { user, signOut } = useAuth();
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const { items, totalItems, isOpen, openCart, closeCart } = useCart();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,7 +114,7 @@ export function SiteHeader({
           <button
             type="button"
             className="header-action"
-            onClick={() => setIsCartOpen(true)}
+            onClick={openCart}
             style={{
               background: 'transparent',
               border: 0,
@@ -124,7 +124,7 @@ export function SiteHeader({
             aria-label="Abrir carrinho"
           >
             <Icon name="cart" size={22} />
-            <span>Carrinho</span>
+            <span>Carrinho {totalItems > 0 ? `(${totalItems})` : ''}</span>
           </button>
         </nav>
       </div>
@@ -140,10 +140,7 @@ export function SiteHeader({
         </div>
       </nav>
 
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-      />
+      <CartDrawer isOpen={isOpen} onClose={closeCart} items={items} />
     </header>
   );
 }
