@@ -13,6 +13,12 @@ describe('ProductsService', () => {
     stock: 5,
     imageUrl: 'camiseta.png',
     category: 'Vestuário',
+    variants: [
+      { id: 1, productId: 'clx123abc', name: 'P' },
+      { id: 2, productId: 'clx123abc', name: 'M' },
+      { id: 3, productId: 'clx123abc', name: 'G' },
+      { id: 4, productId: 'clx123abc', name: 'GG' },
+    ],
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -62,6 +68,7 @@ describe('ProductsService', () => {
       stock: 5,
       imageUrl: 'camiseta.png',
       category: 'Vestuário',
+      variants: ['P', 'M', 'G', 'GG'],
     };
 
     repository.create.mockResolvedValue(product);
@@ -91,6 +98,31 @@ describe('ProductsService', () => {
       ...product,
       ...data,
     });
+  });
+
+  it('deve atualizar variantes do produto', async () => {
+    const data = {
+      variants: ['M', 'G', 'GG'],
+    };
+
+    const updatedProduct = {
+      ...product,
+      variants: data.variants.map((name, index) => ({
+        id: index + 1,
+        productId: 'clx123abc',
+        name,
+      })),
+    };
+
+    repository.findById.mockResolvedValue(product);
+    repository.update.mockResolvedValue(updatedProduct);
+
+    const result = await service.update('clx123abc', data);
+
+    expect(repository.update).toHaveBeenCalledWith('clx123abc', data);
+    expect(result?.variants.map((variant) => variant.name)).toEqual(
+      data.variants,
+    );
   });
 
   it('deve impedir atualização de produto inexistente', async () => {

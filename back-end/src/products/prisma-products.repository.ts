@@ -14,7 +14,11 @@ export class PrismaProductsRepository extends ProductsRepository {
     super();
   }
 
-  private toProduct(product: Prisma.ProductGetPayload<object>): Product {
+  private toProduct(
+    product: Prisma.ProductGetPayload<{
+      include: { variants: true };
+    }>,
+  ): Product {
     return {
       ...product,
       price: Number(product.price),
@@ -28,6 +32,9 @@ export class PrismaProductsRepository extends ProductsRepository {
           gt: 0,
         },
       },
+      include: {
+        variants: true,
+      },
       orderBy: {
         createdAt: 'desc',
       },
@@ -39,6 +46,9 @@ export class PrismaProductsRepository extends ProductsRepository {
   async findById(id: string): Promise<Product | null> {
     const product = await this.prisma.product.findUnique({
       where: { id },
+      include: {
+        variants: true,
+      },
     });
 
     if (!product) {
@@ -49,8 +59,20 @@ export class PrismaProductsRepository extends ProductsRepository {
   }
 
   async create(data: CreateProductData): Promise<Product> {
+    const { variants, ...productData } = data;
+
     const product = await this.prisma.product.create({
-      data,
+      data: {
+        ...productData,
+        ...(variants !== undefined && {
+          variants: {
+            create: variants.map((name) => ({ name })),
+          },
+        }),
+      },
+      include: {
+        variants: true,
+      },
     });
 
     return this.toProduct(product);
@@ -60,10 +82,23 @@ export class PrismaProductsRepository extends ProductsRepository {
     id: string,
     data: UpdateProductData,
   ): Promise<Product | null> {
+    const { variants, ...productData } = data;
+
     try {
       const product = await this.prisma.product.update({
         where: { id },
-        data,
+        data: {
+          ...productData,
+          ...(variants !== undefined && {
+            variants: {
+              deleteMany: {},
+              create: variants.map((name) => ({ name })),
+            },
+          }),
+        },
+        include: {
+          variants: true,
+        },
       });
 
       return this.toProduct(product);

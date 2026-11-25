@@ -6,8 +6,15 @@ export interface Product {
   stock: number;
   imageUrl: string | null;
   category: string | null;
+  variants: ProductVariant[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ProductVariant {
+  id: number;
+  productId: string;
+  name: string;
 }
 
 export interface CreateProductData {
@@ -17,6 +24,7 @@ export interface CreateProductData {
   stock: number;
   imageUrl?: string;
   category?: string;
+  variants?: string[];
 }
 
 export interface UpdateProductData {
@@ -26,4 +34,5 @@ export interface UpdateProductData {
   stock?: number;
   imageUrl?: string;
   category?: string;
+  variants?: string[];
 }

@@ -2,7 +2,11 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateUserData, User, UsersRepository } from './users.repository.js';
+import {
+  CreateUserData,
+  User,
+  UsersRepository,
+} from './users.repository.js';
 
 @Injectable()
 export class PrismaUsersRepository extends UsersRepository {
@@ -11,12 +15,28 @@ export class PrismaUsersRepository extends UsersRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user) return null;
+
+    return {
+      ...user,
+      role: user.role as 'USER' | 'ADMIN',
+    };
   }
 
   async create(data: CreateUserData): Promise<User> {
     try {
-      return await this.prisma.user.create({ data });
+      const user = await this.prisma.user.create({
+        data,
+      });
+
+      return {
+        ...user,
+        role: user.role as 'USER' | 'ADMIN',
+      };
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -24,6 +44,7 @@ export class PrismaUsersRepository extends UsersRepository {
       ) {
         throw new ConflictException('E-mail já cadastrado');
       }
+
       throw error;
     }
   }
@@ -42,10 +63,19 @@ export class PrismaUsersRepository extends UsersRepository {
     });
   }
 
-  async findByPasswordResetTokenHash(tokenHash: string): Promise<User | null> {
-    return this.prisma.user.findFirst({
+  async findByPasswordResetTokenHash(
+    tokenHash: string,
+  ): Promise<User | null> {
+    const user = await this.prisma.user.findFirst({
       where: { passwordResetTokenHash: tokenHash },
     });
+
+    if (!user) return null;
+
+    return {
+      ...user,
+      role: user.role as 'USER' | 'ADMIN',
+    };
   }
 
   async updatePasswordAndClearResetToken(

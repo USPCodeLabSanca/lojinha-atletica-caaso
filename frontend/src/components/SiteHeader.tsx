@@ -1,37 +1,52 @@
-import type { FormEvent } from 'react'
+
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { Icon } from './Icon'
 import { useAuth } from '../hooks/useAuth';
-import caasoLogo from '../assets/caaso-logo.png'
+import { CartDrawer } from '../routes/CartDrawer/CartDrawer';
+import { Icon } from './Icon';
+import caasoLogo from '../assets/caaso-logo.png';
 
 type Props = {
-  search: string
-  onSearchChange: (value: string) => void
-  onSearchSubmit: () => void
-  /** Futuras rotas de autenticação/carrinho: passar os hrefs quando existirem. */
-  loginHref?: string
-  cartHref?: string
-}
+  search: string;
+  onSearchChange: (value: string) => void;
+  onSearchSubmit: () => void;
+  loginHref?: string;
+};
 
-export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, cartHref }: Props) {
+export function SiteHeader({
+  search,
+  onSearchChange,
+  onSearchSubmit,
+  loginHref,
+}: Props) {
   const { user, signOut } = useAuth();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    onSearchSubmit()
+    event.preventDefault();
+    onSearchSubmit();
   }
 
   return (
     <header className="site-header" id="topo">
       <div className="header-inner container">
-        <a className="brand" href="#topo" aria-label="CAASO Store — início">
+        <Link className="brand" to="/" aria-label="CAASO Store — início">
           <img className="brand-logo" src={caasoLogo} alt="" />
-          <span className="brand-name">ATLÉTICA <strong>CAASO</strong><small>LOJA OFICIAL</small></span>
-        </a>
+          <span className="brand-name">
+            ATLÉTICA <strong>CAASO</strong>
+            <small>LOJA OFICIAL</small>
+          </span>
+        </Link>
 
-        <form className="header-search" role="search" onSubmit={handleSubmit}>
+        <form
+          className="header-search"
+          role="search"
+          onSubmit={handleSubmit}
+        >
           <Icon name="search" size={19} />
-          <label className="visually-hidden" htmlFor="search-products">Buscar produtos</label>
+          <label className="visually-hidden" htmlFor="search-products">
+            Buscar produtos
+          </label>
           <input
             id="search-products"
             type="search"
@@ -40,25 +55,45 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
             placeholder="O que você está procurando?"
           />
           {search.trim() && (
-            <button type="button" className="clear-search" onClick={() => onSearchChange('')} aria-label="Limpar busca">
+            <button
+              type="button"
+              className="clear-search"
+              onClick={() => onSearchChange('')}
+              aria-label="Limpar busca"
+            >
               <Icon name="close" size={16} />
             </button>
           )}
-          <button className="search-submit" type="submit">Buscar</button>
+          <button className="search-submit" type="submit">
+            Buscar
+          </button>
         </form>
 
-        <nav className="header-actions" aria-label="Acesso à conta e compras">
+        <nav
+          className="header-actions"
+          aria-label="Acesso à conta e compras"
+        >
           {user ? (
             <div className="header-actions" style={{ gap: '12px' }}>
-              <span className="header-action" style={{ cursor: 'default' }}>
+              <span
+                className="header-action"
+                style={{ cursor: 'default' }}
+              >
                 <Icon name="user" size={21} />
-                <span>{user.name ? user.name.split(' ')[0] : user.email}</span>
+                <span>
+                  {user.name ? user.name.split(' ')[0] : user.email}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={signOut}
                 className="header-action"
-                style={{ background: 'transparent', border: 0, cursor: 'pointer', color: '#F5C518' }}
+                style={{
+                  background: 'transparent',
+                  border: 0,
+                  cursor: 'pointer',
+                  color: '#F5C518',
+                }}
                 title="Sair da conta"
               >
                 Sair
@@ -75,23 +110,40 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
               <span>Entrar</span>
             </Link>
           )}
-          {cartHref ? (
-            <a className="header-action" href={cartHref}><Icon name="cart" size={22} /><span>Carrinho</span></a>
-          ) : (
-            <span className="header-action is-unavailable" title="Carrinho será implementado em outra issue" aria-label="Carrinho em desenvolvimento">
-              <Icon name="cart" size={22} /><span>Carrinho</span>
-            </span>
-          )}
+
+          <button
+            type="button"
+            className="header-action"
+            onClick={() => setIsCartOpen(true)}
+            style={{
+              background: 'transparent',
+              border: 0,
+              cursor: 'pointer',
+              color: 'inherit',
+            }}
+            aria-label="Abrir carrinho"
+          >
+            <Icon name="cart" size={22} />
+            <span>Carrinho</span>
+          </button>
         </nav>
       </div>
+
       <nav className="secondary-nav" aria-label="Seções da loja">
         <div className="container secondary-nav-inner">
-          <a href="#categorias">Categorias</a>
-          <a href="#campanhas">Campanhas</a>
-          <a href="#produtos">Produtos</a>
-          <span className="secondary-nav-note">Vista o orgulho de ser CAASO.</span>
+          <Link to="/#categorias">Categorias</Link>
+          <Link to="/#campanhas">Campanhas</Link>
+          <Link to="/#produtos">Produtos</Link>
+          <span className="secondary-nav-note">
+            Vista o orgulho de ser CAASO.
+          </span>
         </div>
       </nav>
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+      />
     </header>
-  )
+  );
 }

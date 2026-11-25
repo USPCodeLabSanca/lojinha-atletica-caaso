@@ -1,6 +1,9 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsInt,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -10,6 +13,13 @@ import {
 
 const trimString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
+
+const trimStringArray = ({ value }: { value: unknown }) =>
+  Array.isArray(value)
+    ? value.map((item) =>
+        typeof item === 'string' ? item.trim() : item,
+      )
+    : value;
 
 export class UpdateProductDto {
   @Transform(trimString)
@@ -47,4 +57,13 @@ export class UpdateProductDto {
   @IsString()
   @MaxLength(100)
   category?: string;
+
+  @Transform(trimStringArray)
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(50, { each: true })
+  @ArrayUnique()
+  variants?: string[];
 }

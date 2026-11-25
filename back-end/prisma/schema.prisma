@@ -22,32 +22,45 @@ enum OrderStatus {
 }
 
 model User {
-  id                         Int       @id @default(autoincrement())
-  name                       String
-  email                      String    @unique
-  passwordHash               String
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Campos adicionais da implementação de autenticação
   emailVerified              Boolean   @default(false)
   emailVerificationTokenHash String?
   emailVerificationExpiresAt DateTime?
   passwordResetTokenHash     String?
   passwordResetExpiresAt     DateTime?
-  role                       Role      @default(USER)
-  createdAt                  DateTime  @default(now())
-  updatedAt                  DateTime  @updatedAt
-  orders                     Order[]
+
+  // Relacionamento com pedidos
+  orders Order[]
 }
 
 model Product {
-  id          String      @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   description String?
-  price       Decimal     @db.Decimal(10, 2)
-  stock       Int         @default(0)
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
   imageUrl    String?
   category    String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  orderItems  OrderItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
+  variants   ProductVariant[]
+}
+
+model ProductVariant {
+  id        Int     @id @default(autoincrement())
+  productId String
+  name      String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
 model Order {
@@ -58,8 +71,9 @@ model Order {
   total     Decimal     @db.Decimal(10, 2)
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
-  user      User        @relation(fields: [userId], references: [id])
-  items     OrderItem[]
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
 }
 
 model OrderItem {
@@ -70,8 +84,9 @@ model OrderItem {
   quantity    Int
   unitPrice   Decimal @db.Decimal(10, 2)
   total       Decimal @db.Decimal(10, 2)
-  order       Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  product     Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
   @@index([productId])

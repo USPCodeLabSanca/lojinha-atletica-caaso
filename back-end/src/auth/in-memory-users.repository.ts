@@ -27,9 +27,13 @@ export class InMemoryUsersRepository extends UsersRepository {
       ...data,
       id: this.nextId,
       emailVerified: false,
+      emailVerificationTokenHash: null,
+      emailVerificationExpiresAt: null,
       passwordResetTokenHash: null,
       passwordResetExpiresAt: null,
       role: 'USER',
+      createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
     this.users.push(user);

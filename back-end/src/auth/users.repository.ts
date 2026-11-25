@@ -1,22 +1,24 @@
 export interface User {
   id: number;
-  name: string;
   email: string;
+  name: string | null;
   passwordHash: string;
+  role: 'USER' | 'ADMIN';
+  createdAt: Date;
+  updatedAt: Date;
+
+  // Campos adicionais de autenticação
   emailVerified: boolean;
   emailVerificationTokenHash: string | null;
   emailVerificationExpiresAt: Date | null;
   passwordResetTokenHash: string | null;
   passwordResetExpiresAt: Date | null;
-  role: 'USER' | 'ADMIN';
 }
 
 export interface CreateUserData {
   name: string;
   email: string;
   passwordHash: string;
-  emailVerificationTokenHash: string;
-  emailVerificationExpiresAt: Date;
 }
 
 export abstract class UsersRepository {
