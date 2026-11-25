@@ -11,6 +11,11 @@ function validateEnvironment(config: Record<string, unknown>) {
     throw new Error('PORT must be an integer between 1 and 65535');
   }
 
+  const jwtSecret = String(config.JWT_SECRET ?? '');
+  if (jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must contain at least 32 characters');
+  }
+
   const corsOrigin = String(config.CORS_ORIGIN ?? 'http://localhost:5173');
   const origins = corsOrigin.split(',').map((origin) => origin.trim());
   if (origins.some((origin) => !origin || origin === '*')) {
@@ -34,6 +39,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     ...config,
     PORT: port,
     CORS_ORIGIN: corsOrigin,
+    JWT_SECRET: jwtSecret,
   };
 }
 

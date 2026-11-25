@@ -1,4 +1,5 @@
 import "dotenv/config";
+import * as argon2 from "argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 
@@ -58,12 +59,19 @@ const products = [
 async function main() {
   console.log('Starting seed...');
 
+  const passwordHash = await argon2.hash('senha-dev-123', {
+    type: argon2.argon2id,
+  });
+
   // Seed users
   for (const user of users) {
     await prisma.user.upsert({
       where: { email: user.email },
       update: {},
-      create: user,
+      create: {
+        ...user,
+        passwordHash,
+      },
     });
   }
   console.log(`Seed concluído: ${users.length} usuários`);
