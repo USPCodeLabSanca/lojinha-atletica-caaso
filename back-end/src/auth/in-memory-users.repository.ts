@@ -1,4 +1,4 @@
-//Repositorio de usuarios em memoria, aguardando finalização do banco
+// Repositório de usuários em memória, aguardando finalização do banco
 
 import { ConflictException, Injectable } from '@nestjs/common';
 
@@ -33,6 +33,7 @@ export class InMemoryUsersRepository extends UsersRepository {
       ...data,
       id: this.nextId,
       emailVerified: false,
+      role: 'USER',
     };
 
     this.users.push(user);
