@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import HomePage from './routes/HomePage/homepage';
 import ProductPage from './routes/ProductPage/ProductPage';
+import CheckoutPage from './routes/CheckoutPage/CheckoutPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
@@ -25,6 +26,7 @@ export default function App() {
           <Route element={<PrivateRoute />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/produtos/:id" element={<ProductPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
           </Route>
 
           {/* Rotas exclusivas de ADMIN */}
