@@ -8,44 +8,13 @@ const prisma = new PrismaClient({ adapter });
 
 const products = [
   {
-    name: 'Camiseta CAASO',
-    description: 'Camiseta oficial do CAASO com logo estampado',
+    name: 'Produto Exemplo',
+    description: 'Produto de exemplo para demonstração',
     price: 49.90,
     stock: 50,
+    active: true,
     category: 'Camisetas',
     imageUrl: 'https://example.com/camiseta-caaso.jpg',
-  },
-  {
-    name: 'Moletom CAASO',
-    description: 'Moletom confortável com bordado do CAASO',
-    price: 129.90,
-    stock: 30,
-    category: 'Moletoms',
-    imageUrl: 'https://example.com/moletom-caaso.jpg',
-  },
-  {
-    name: 'Caneca CAASO',
-    description: 'Caneca de cerâmica com logo do CAASO',
-    price: 29.90,
-    stock: 100,
-    category: 'Acessórios',
-    imageUrl: 'https://example.com/caneca-caaso.jpg',
-  },
-  {
-    name: 'Bolsa CAASO',
-    description: 'Bolsa resistente com alças ajustáveis',
-    price: 39.90,
-    stock: 40,
-    category: 'Acessórios',
-    imageUrl: 'https://example.com/bolsa-caaso.jpg',
-  },
-  {
-    name: 'Boné CAASO',
-    description: 'Boné ajustável com logo bordado',
-    price: 34.90,
-    stock: 60,
-    category: 'Acessórios',
-    imageUrl: 'https://example.com/bone-caaso.jpg',
   },
 ];
 
