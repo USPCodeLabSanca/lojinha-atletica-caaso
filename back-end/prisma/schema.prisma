@@ -23,15 +23,24 @@ model User {
 }
 
 model Product {
-  id          String   @id @default(cuid())
+  id          Int              @id @default(autoincrement())
   name        String
   description String?
-  price       Float
-  stock       Int      @default(0)
-  imageUrl    String?
+  price       Decimal          @db.Decimal(10, 2)
+  stock       Int              @default(0)
+  image       String?
+  active      Boolean          @default(true)
   category    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  variants    ProductVariant[]
+}
+
+model ProductVariant {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  name      String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
 enum Role {
