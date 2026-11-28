@@ -1,0 +1,508 @@
+.orders-page {
+  min-height: 65vh;
+  background: #fffdf7;
+  color: #151515;
+}
+
+.orders-container {
+  width: min(100% - 48px, 1240px);
+  margin-inline: auto;
+}
+
+/* Faixa amarela da loja */
+
+.orders-brand-strip {
+  background: #F5C518;
+  padding: 22px 0;
+  text-align: center;
+}
+
+.orders-brand-strip span {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #151515;
+}
+
+.orders-brand-strip strong {
+  font-weight: 500;
+}
+
+/* Conteúdo principal */
+
+.orders-main {
+  padding-top: 28px;
+  padding-bottom: 80px;
+}
+
+.orders-back {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  margin-bottom: 32px;
+  border: none;
+  background: transparent;
+  color: #62625e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.orders-back:hover {
+  color: #151515;
+}
+
+/* Título da página */
+
+.orders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.orders-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #a17c00;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.orders-heading h2 {
+  margin: 0;
+  color: #151515;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.orders-heading p {
+  margin: 9px 0 0;
+  color: #62625e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.orders-count-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 76px;
+  border-radius: 12px;
+  background: #f5c518;
+}
+
+.orders-count-box strong {
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.orders-count-box span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Layout em 2 colunas idêntico ao Checkout */
+
+.orders-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: start;
+  gap: 28px;
+}
+
+.orders-left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Card de Pedido */
+
+.orders-card {
+  padding: 26px;
+  border: 1px solid #e8e5da;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.orders-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eeeae0;
+}
+
+.orders-section-heading h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: #151515;
+}
+
+.orders-status {
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.orders-status--pending {
+  background: #fff3bd;
+  color: #806000;
+}
+
+.orders-status--paid,
+.orders-status--delivered {
+  background: #151515;
+  color: #f5c518;
+}
+
+.orders-status--canceled {
+  background: #482b28;
+  color: #ffb9ad;
+}
+
+/* Itens do Pedido */
+
+.orders-product {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid #eeeae0;
+}
+
+.orders-product-symbol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 76px;
+  height: 92px;
+  border-radius: 10px;
+  background: #f5c518;
+  color: #151515;
+}
+
+.orders-product-symbol span {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.orders-product-symbol strong {
+  font-size: 21px;
+}
+
+.orders-product-info {
+  min-width: 0;
+}
+
+.orders-product-label {
+  display: block;
+  color: #a17c00;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.orders-product-info h4 {
+  margin: 5px 0;
+  color: #151515;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.orders-product-info p {
+  margin: 4px 0;
+  color: #77766f;
+  font-size: 12px;
+}
+
+.orders-unit-price {
+  display: block;
+  margin-top: 6px;
+  color: #62625e;
+  font-size: 13px;
+}
+
+.orders-product-total strong {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.orders-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #62625e;
+}
+
+.orders-card-footer strong {
+  color: #151515;
+  font-size: 19px;
+  font-weight: 850;
+}
+
+/* Resumo lateral escuro idêntico ao Checkout */
+
+.orders-summary {
+  position: sticky;
+  top: 24px;
+  padding: 28px;
+  border-radius: 15px;
+  background: #151515;
+  color: #fff;
+}
+
+.orders-summary-kicker {
+  color: #f5c518;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.orders-summary h3 {
+  margin: 10px 0 28px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.orders-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #343434;
+  color: #d0d0ca;
+  font-size: 13px;
+}
+
+.orders-summary-row strong {
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.orders-summary-row .orders-delivery {
+  color: #f5c518;
+  font-size: 12px;
+}
+
+.orders-summary-total {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 23px 0;
+}
+
+.orders-summary-total span {
+  color: #d0d0ca;
+  font-size: 12px;
+}
+
+.orders-summary-total strong {
+  color: #f5c518;
+  font-size: 29px;
+  font-weight: 850;
+}
+
+.orders-summary-note {
+  margin: 0 0 20px;
+  color: #aaa9a2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.orders-primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  background: #f5c518;
+  color: #151515;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.orders-primary-button:hover {
+  background: #ffda3e;
+  transform: translateY(-1px);
+}
+
+.orders-primary-button span {
+  font-size: 20px;
+}
+
+.orders-security {
+  margin: 14px 0 0;
+  color: #aaa9a2;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Estado vazio / loading / erro */
+
+.orders-empty {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 65px 30px;
+  border: 1px solid #e8e5da;
+  border-radius: 15px;
+  background: #fff;
+  text-align: center;
+}
+
+.orders-empty-icon {
+  margin-bottom: 20px;
+  font-size: 38px;
+}
+
+.orders-empty h2 {
+  margin: 0 0 12px;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.orders-empty p {
+  margin: 0 auto 25px;
+  max-width: 390px;
+  color: #62625e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.orders-empty .orders-primary-button {
+  max-width: 230px;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+  .orders-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px;
+  }
+
+  .orders-card {
+    padding: 20px;
+  }
+
+  .orders-summary {
+    padding: 22px;
+  }
+
+  .orders-product {
+    grid-template-columns: 65px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+
+  .orders-product-symbol {
+    width: 65px;
+    height: 82px;
+  }
+}
+
+@media (max-width: 680px) {
+  .orders-container {
+    width: min(100% - 32px, 1240px);
+  }
+
+  .orders-brand-strip {
+    padding: 20px 0;
+  }
+
+  .orders-brand-strip span {
+    font-size: 13px;
+  }
+
+  .orders-main {
+    padding-top: 22px;
+    padding-bottom: 50px;
+  }
+
+  .orders-back {
+    margin-bottom: 24px;
+  }
+
+  .orders-heading {
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .orders-heading h2 {
+    font-size: 25px;
+  }
+
+  .orders-heading p {
+    font-size: 12px;
+  }
+
+  .orders-count-box {
+    min-width: 60px;
+    min-height: 60px;
+  }
+
+  .orders-count-box strong {
+    font-size: 21px;
+  }
+
+  .orders-count-box span {
+    font-size: 10px;
+  }
+
+  .orders-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .orders-product {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .orders-product-symbol {
+    width: 60px;
+    height: 76px;
+  }
+
+  .orders-product-symbol span {
+    font-size: 10px;
+  }
+
+  .orders-product-total {
+    grid-column: 2;
+  }
+
+  .orders-summary {
+    position: static;
+  }
+}
