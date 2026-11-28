@@ -11,6 +11,7 @@ import {
 import type { ProductDetail } from '../../types/store'
 import '../HomePage/homepage.css'
 import './productPage.css'
+import { useCart } from '../../contexts/CartContext'
 
 const formatPrice = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -147,12 +148,23 @@ function ProductDetailContent({ productId }: { productId: string }) {
     setCartFeedback(null)
   }
 
+  const { addItem, openCart } = useCart()
+
   function handleAddToCart() {
     if (!available) return
+
+    addItem({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity,
+      size: selectedSize,
+      stock: product.stock,
+    })
+
     const sizeText = selectedSize ? ` (Tamanho ${selectedSize})` : ''
-    setCartFeedback(
-      `${quantity}x ${product.name}${sizeText} adicionado! A integração completa com o carrinho será conectada em breve.`,
-    )
+    setCartFeedback(`${quantity}x ${product.name}${sizeText} adicionado ao carrinho!`)
+    openCart()
   }
 
   return (
