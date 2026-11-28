@@ -1,6 +1,21 @@
 import type { SVGProps } from 'react'
 
-type IconName = 'search' | 'user' | 'cart' | 'arrow-right' | 'arrow-up-right' | 'sparkle' | 'tag' | 'instagram' | 'close'
+type IconName =
+  | 'search'
+  | 'user'
+  | 'cart'
+  | 'arrow-right'
+  | 'arrow-up-right'
+  | 'sparkle'
+  | 'tag'
+  | 'instagram'
+  | 'close'
+  | 'chevron-right'
+  | 'minus'
+  | 'plus'
+  | 'zoom-in'
+  | 'check'
+  | 'map-pin'
 
 type Props = SVGProps<SVGSVGElement> & { name: IconName; size?: number }
 
@@ -37,5 +52,17 @@ export function Icon({ name, size = 20, ...props }: Props) {
       return <svg {...shared}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.6" cy="6.5" r=".8" fill="currentColor" stroke="none" /></svg>
     case 'close':
       return <svg {...shared}><path d="M5 5 19 19M19 5 5 19" /></svg>
+    case 'chevron-right':
+      return <svg {...shared}><path d="m9 6 6 6-6 6" /></svg>
+    case 'minus':
+      return <svg {...shared}><path d="M5 12h14" /></svg>
+    case 'plus':
+      return <svg {...shared}><path d="M12 5v14M5 12h14" /></svg>
+    case 'zoom-in':
+      return <svg {...shared}><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.4 4.4M10.8 7.8v6M7.8 10.8h6" /></svg>
+    case 'check':
+      return <svg {...shared}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+    case 'map-pin':
+      return <svg {...shared}><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
   }
 }
