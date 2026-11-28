@@ -25,7 +25,7 @@ export class OrdersService {
       })),
     );
   }
-  async findByUserId(userId: number): Promise<Order[]> {
-    return this.ordersRepository.findByUserId(userId);
+  async findMyOrders(userId: number): Promise<Order[]> {
+    return this.ordersRepository.findMyOrders(userId);
   }
 }

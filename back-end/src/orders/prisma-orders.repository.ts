@@ -113,7 +113,7 @@ export class PrismaOrdersRepository extends OrdersRepository {
     });
   }
 
-  async findByUserId(userId: number): Promise<Order[]> {
+  async findMyOrders(userId: number): Promise<Order[]> {
     const orders = await this.prisma.order.findMany({
       where: { userId },
       include: { items: true },

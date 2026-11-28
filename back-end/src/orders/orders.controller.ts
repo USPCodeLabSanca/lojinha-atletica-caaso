@@ -22,6 +22,6 @@ export class OrdersController {
   @Get()
   @UseGuards(JwtAuthGuard)
   findMyOrders(@Req() request: Request & { user: AuthenticatedUser }) {
-    return this.ordersService.findByUserId(request.user.id);
+    return this.ordersService.findMyOrders(request.user.id);
   }
 }

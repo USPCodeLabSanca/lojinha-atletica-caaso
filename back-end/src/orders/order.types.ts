@@ -1,3 +1,5 @@
+export type OrderStatus = 'PENDING' | 'PAID' | 'DELIVERED' | 'CANCELED';
+
 export interface OrderItem {
   productId: number;
   productName: string;
@@ -9,7 +11,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   userId: number;
-  status: 'PENDING';
+  status: OrderStatus;
   subtotalCents: number;
   totalCents: number;
   items: OrderItem[];
