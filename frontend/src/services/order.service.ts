@@ -1,5 +1,7 @@
 import { apiFetch } from './api'
 
+export type OrderStatus = 'PENDING' | 'PAID' | 'DELIVERED' | 'CANCELED'
+
 export interface CreateOrderItem {
   productId: string
   quantity: number
@@ -20,7 +22,7 @@ export interface OrderItem {
 export interface Order {
   id: string
   userId: number
-  status: 'PENDING'
+  status: OrderStatus
   subtotalCents: number
   totalCents: number
   items: OrderItem[]
@@ -33,5 +35,9 @@ export const ordersService = {
       method: 'POST',
       body: JSON.stringify(data),
     })
+  },
+
+  findMyOrders(): Promise<Order[]> {
+    return apiFetch<Order[]>('/orders')
   },
 }
