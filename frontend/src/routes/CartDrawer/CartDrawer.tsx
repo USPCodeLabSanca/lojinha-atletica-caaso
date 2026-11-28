@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router';
 import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
 import './CartDrawer.css'
@@ -12,6 +13,7 @@ type Props = {
 
 export function CartDrawer({ isOpen, onClose, items: propItems }: Props) {
   const { items: contextItems, updateQuantity, removeItem, clearCart } = useCart()
+  const navigate = useNavigate()
   const items = propItems ?? contextItems
 
   useEffect(() => {
@@ -119,7 +121,14 @@ export function CartDrawer({ isOpen, onClose, items: propItems }: Props) {
               <span>Total</span>
               <strong>R$ {total.toFixed(2).replace('.', ',')}</strong>
             </div>
-            <button type="button" className="cart-checkout-btn">
+            <button
+              type="button"
+              className="cart-checkout-btn"
+              onClick={() => {
+                onClose()
+                navigate('/checkout')
+              }}
+            >
               Finalizar compra
             </button>
             <button type="button" className="cart-clear-btn" onClick={clearCart}>

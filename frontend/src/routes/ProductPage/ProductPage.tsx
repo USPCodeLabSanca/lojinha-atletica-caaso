@@ -35,6 +35,7 @@ function ProductDetailContent({ productId }: { productId: string }) {
   const [quantity, setQuantity] = useState(1)
   const [cartFeedback, setCartFeedback] = useState<string | null>(null)
   const [reloadNonce, setReloadNonce] = useState(0)
+  const { addItem, openCart } = useCart()
 
   const handleRetry = useCallback(() => {
     setLoadState({ status: 'loading' })
@@ -147,8 +148,6 @@ function ProductDetailContent({ productId }: { productId: string }) {
     setQuantity((prev) => Math.min(maxQuantity, prev + 1))
     setCartFeedback(null)
   }
-
-  const { addItem, openCart } = useCart()
 
   function handleAddToCart() {
     if (!available) return
