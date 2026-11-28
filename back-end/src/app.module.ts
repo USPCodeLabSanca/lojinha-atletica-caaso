@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 
 import { ProductsModule } from './products/products.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
@@ -50,6 +51,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
     AuthModule,
     ProductsModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
