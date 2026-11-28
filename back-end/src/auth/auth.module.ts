@@ -25,5 +25,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       useClass: InMemoryUsersRepository,
     },
   ],
+  exports: [JwtModule],
 })
 export class AuthModule {}
