@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { Link } from 'react-router';
 import { Icon } from './Icon'
+import { useAuth } from '../hooks/useAuth';
 import caasoLogo from '../assets/caaso-logo.png'
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
 }
 
 export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, cartHref }: Props) {
+  const { user, signOut } = useAuth();
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSearchSubmit()
@@ -21,10 +24,10 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
   return (
     <header className="site-header" id="topo">
       <div className="header-inner container">
-        <a className="brand" href="#topo" aria-label="CAASO Store — início">
+        <Link className="brand" to="/" aria-label="CAASO Store — início">
           <img className="brand-logo" src={caasoLogo} alt="" />
           <span className="brand-name">ATLÉTICA <strong>CAASO</strong><small>LOJA OFICIAL</small></span>
-        </a>
+        </Link>
 
         <form className="header-search" role="search" onSubmit={handleSubmit}>
           <Icon name="search" size={19} />
@@ -45,8 +48,27 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
         </form>
 
         <nav className="header-actions" aria-label="Acesso à conta e compras">
-          {loginHref ? (
-            <a className="header-action" href={loginHref}><Icon name="user" size={21} /><span>Entrar</span></a>
+          {user ? (
+            <div className="header-actions" style={{ gap: '12px' }}>
+              <span className="header-action" style={{ cursor: 'default' }}>
+                <Icon name="user" size={21} />
+                <span>{user.name ? user.name.split(' ')[0] : user.email}</span>
+              </span>
+              <button
+                type="button"
+                onClick={signOut}
+                className="header-action"
+                style={{ background: 'transparent', border: 0, cursor: 'pointer', color: '#F5C518' }}
+                title="Sair da conta"
+              >
+                Sair
+              </button>
+            </div>
+          ) : loginHref ? (
+            <a className="header-action" href={loginHref}>
+              <Icon name="user" size={21} />
+              <span>Entrar</span>
+            </a>
           ) : (
             <Link className="header-action" to="/login">
               <Icon name="user" size={21} />
@@ -64,9 +86,9 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
       </div>
       <nav className="secondary-nav" aria-label="Seções da loja">
         <div className="container secondary-nav-inner">
-          <a href="#categorias">Categorias</a>
-          <a href="#campanhas">Campanhas</a>
-          <a href="#produtos">Produtos</a>
+          <Link to="/#categorias">Categorias</Link>
+          <Link to="/#campanhas">Campanhas</Link>
+          <Link to="/#produtos">Produtos</Link>
           <span className="secondary-nav-note">Vista o orgulho de ser CAASO.</span>
         </div>
       </nav>
