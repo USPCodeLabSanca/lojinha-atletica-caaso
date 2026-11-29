@@ -11,14 +11,14 @@ function createRepository(options?: { updateCount?: number; products?: unknown[]
     product: {
       findMany: vi.fn().mockResolvedValue(
         options?.products ?? [
-          { id: 'shirt', name: 'Camiseta CAASO', price, stock: 4 },
+          { id: 1, name: 'Camiseta CAASO', price, stock: 4 },
         ],
       ),
       updateMany: vi.fn().mockResolvedValue({ count: options?.updateCount ?? 1 }),
     },
     order: {
       create: vi.fn().mockResolvedValue({
-        id: 'order-1',
+        id: 1,
         userId: 7,
         status: 'PENDING',
         subtotal: new Prisma.Decimal('99.80'),
@@ -26,7 +26,7 @@ function createRepository(options?: { updateCount?: number; products?: unknown[]
         createdAt: new Date(),
         items: [
           {
-            productId: 'shirt',
+            productId: 1,
             productName: 'Camiseta CAASO',
             quantity: 2,
             unitPrice: price,

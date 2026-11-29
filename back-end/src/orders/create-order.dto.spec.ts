@@ -8,7 +8,7 @@ import { CreateOrderDto } from './create-order.dto.js';
 describe('CreateOrderDto', () => {
   it('rejeita quantidade inválida', async () => {
     const dto = plainToInstance(CreateOrderDto, {
-      items: [{ productId: 'shirt', quantity: 0 }],
+      items: [{ productId: 1, quantity: 0 }],
     });
 
     const errors = await validate(dto);
