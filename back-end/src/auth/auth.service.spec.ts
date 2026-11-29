@@ -1,15 +1,19 @@
-//Teste Cadastro
-
-import { describe, expect, it } from 'vitest';
+// Teste Cadastro
+import { describe, expect, it, vi } from 'vitest';
 import * as argon2 from 'argon2';
 import { ConflictException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service.js';
 import { InMemoryUsersRepository } from './in-memory-users.repository.js';
+
+const jwtServiceMock = {
+  signAsync: vi.fn().mockResolvedValue('fake-jwt-token'),
+} as unknown as JwtService;
 
 describe('AuthService', () => {
   it('rejeita cadastro com e-mail já existente', async () => {
     const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+    const service = new AuthService(repository, jwtServiceMock);
 
     await service.register({
       name: 'Henrique Sanchez',
@@ -22,13 +26,13 @@ describe('AuthService', () => {
         name: 'Outro Usuário',
         email: 'HENRIQUE@example.com',
         password: 'outra-senha-123',
-    }),
-  ).rejects.toBeInstanceOf(ConflictException);
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('cadastra o usuário sem expor dados sensíveis', async () => {
     const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+    const service = new AuthService(repository, jwtServiceMock);
 
     const password = 'senha-de-teste-123';
 
@@ -42,12 +46,9 @@ describe('AuthService', () => {
       id: expect.any(Number),
       name: 'Henrique Sanchez',
       email: 'henrique@example.com',
-      emailVerified: false,
     });
 
-    const savedUser = await repository.findByEmail(
-      'henrique@example.com',
-    );
+    const savedUser = await repository.findByEmail('henrique@example.com');
 
     if (!savedUser) {
       throw new Error('Usuário não foi armazenado');
@@ -65,7 +66,7 @@ describe('AuthService', () => {
 
   it('permite apenas um cadastro simultâneo por e-mail', async () => {
     const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+    const service = new AuthService(repository, jwtServiceMock);
 
     const data = {
       name: 'Henrique Sanchez',
@@ -91,8 +92,8 @@ describe('AuthService', () => {
 
     for (const failure of failures) {
       if (failure.status === 'rejected') {
-      expect(failure.reason).toBeInstanceOf(ConflictException);
-    }
+        expect(failure.reason).toBeInstanceOf(ConflictException);
+      }
     }
   });
 });
