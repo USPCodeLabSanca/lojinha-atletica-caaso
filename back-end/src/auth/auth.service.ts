@@ -1,47 +1,54 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import * as argon2 from 'argon2';
-import { createHash, randomBytes } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
+import { OAuth2Client } from 'google-auth-library';
+import * as argon2 from 'argon2';
+import { UsersRepository } from './users.repository.js';
 import { RegisterDto } from './register.dto.js';
 import { LoginDto } from './login.dto.js';
-import { UsersRepository } from './users.repository.js';
 
 @Injectable()
 export class AuthService {
+  private readonly googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
-    const email = dto.email.trim().toLowerCase();
+    const ticket = await this.googleClient
+      .verifyIdToken({
+        idToken: dto.credential,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      })
+      .catch(() => {
+        throw new UnauthorizedException('Token do Google inválido ou expirado.');
+      });
 
-    const existingUser = await this.usersRepository.findByEmail(email);
+    const payload = ticket.getPayload();
 
-    if (existingUser) {
-      throw new ConflictException('E-mail já cadastrado');
+    if (!payload?.email || !payload.email_verified) {
+      throw new UnauthorizedException('E-mail do Google não verificado.');
     }
 
-    const passwordHash = await argon2.hash(dto.password, {
-      type: argon2.argon2id,
-      memoryCost: 65536,
-      timeCost: 3,
-      parallelism: 1,
-    });
+    const email = payload.email.toLowerCase();
+    const isUsp = payload.hd === 'usp.br' || email.endsWith('@usp.br');
 
-    const emailVerificationToken = randomBytes(32).toString('hex');
+    if (!isUsp) {
+      throw new ForbiddenException('Cadastro permitido apenas com e-mail @usp.br.');
+    }
 
-    const emailVerificationTokenHash = createHash('sha256')
-      .update(emailVerificationToken)
-      .digest('hex');
+    const existingUser = await this.usersRepository.findByEmail(email);
+    if (existingUser) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
 
-    const emailVerificationExpiresAt = new Date(
-      Date.now() + 24 * 60 * 60 * 1000,
-    );
+    const passwordHash = await argon2.hash(dto.password);
 
     const user = await this.usersRepository.create({
       name: dto.name.trim(),
