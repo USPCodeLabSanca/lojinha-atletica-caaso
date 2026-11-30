@@ -4,13 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { PrismaProductsRepository } from './prisma-products.repository.js';
 
 const dbProduct = {
-  id: 'shirt',
+  id: 1,
   name: 'Camiseta',
   description: null,
   price: new Prisma.Decimal('49.90'),
   stock: 5,
-  imageUrl: null,
+  image: null,
   category: null,
+  active: true,
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -34,14 +35,14 @@ describe('PrismaProductsRepository', () => {
     const { repository, product } = createRepository();
 
     await expect(repository.findAvailable()).resolves.toEqual([
-      expect.objectContaining({ id: 'shirt', price: 49.9 }),
+      expect.objectContaining({ id: '1', price: 49.9 }),
     ]);
     await repository.create({ name: 'Camiseta', price: 49.9, stock: 5 });
-    await repository.update('shirt', { price: 59.9 });
-    await repository.delete('shirt');
+    await repository.update('1', { price: 59.9 });
+    await repository.delete('1');
 
     expect(product.findMany).toHaveBeenCalledWith({
-      where: { stock: { gt: 0 } },
+      where: { stock: { gt: 0 }, active: true },
       orderBy: { createdAt: 'desc' },
     });
     expect(product.create.mock.calls[0]?.[0].data.price).toBeInstanceOf(
@@ -50,6 +51,6 @@ describe('PrismaProductsRepository', () => {
     expect(product.update.mock.calls[0]?.[0].data.price).toBeInstanceOf(
       Prisma.Decimal,
     );
-    expect(product.delete).toHaveBeenCalledWith({ where: { id: 'shirt' } });
+    expect(product.delete).toHaveBeenCalledWith({ where: { id: 1 } });
   });
 });
