@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { RegisterDto } from './register.dto.js';
 
 describe('RegisterDto', () => {
-  it('normaliza nome e e-mail sem alterar a senha', async () => {
+  it('normaliza nome e credential sem alterar a senha', async () => {
     const dto = plainToInstance(RegisterDto, {
       name: '  Henrique Sanchez  ',
-      email: '  HENRIQUE@EXAMPLE.COM  ',
+      credential: '  fake-google-id-token  ',
       password: '  senha-de-teste-123  ',
     });
 
@@ -16,33 +16,34 @@ describe('RegisterDto', () => {
 
     expect(errors).toHaveLength(0);
     expect(dto.name).toBe('Henrique Sanchez');
-    expect(dto.email).toBe('henrique@example.com');
+    expect(dto.credential).toBe('fake-google-id-token');
     expect(dto.password).toBe('  senha-de-teste-123  ');
   });
 
-  it('rejeita nome composto apenas por espaços', async () => {
+  it('rejeita nome e credential compostos apenas por espaços', async () => {
     const dto = plainToInstance(RegisterDto, {
       name: '   ',
-      email: 'henrique@example.com',
+      credential: '   ',
       password: 'senha-de-teste-123',
     });
 
     const errors = await validate(dto);
+    const invalidFields = errors.map((error) => error.property);
 
-    expect(errors.some((error) => error.property === 'name')).toBe(true);
+    expect(invalidFields).toContain('name');
+    expect(invalidFields).toContain('credential');
   });
 
-  it('rejeita e-mail inválido e senha curta', async () => {
+  it('rejeita senha curta', async () => {
     const dto = plainToInstance(RegisterDto, {
       name: 'Henrique Sanchez',
-      email: 'email-invalido',
+      credential: 'fake-google-id-token',
       password: '123',
     });
 
     const errors = await validate(dto);
     const invalidFields = errors.map((error) => error.property);
 
-    expect(invalidFields).toContain('email');
     expect(invalidFields).toContain('password');
   });
 
@@ -53,7 +54,7 @@ describe('RegisterDto', () => {
     const invalidFields = errors.map((error) => error.property);
 
     expect(invalidFields).toContain('name');
-    expect(invalidFields).toContain('email');
+    expect(invalidFields).toContain('credential');
     expect(invalidFields).toContain('password');
   });
 });

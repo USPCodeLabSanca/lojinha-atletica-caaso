@@ -1,53 +1,95 @@
-//Teste Cadastro
-
-import { describe, expect, it } from 'vitest';
+// Teste Cadastro
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as argon2 from 'argon2';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service.js';
 import { InMemoryUsersRepository } from './in-memory-users.repository.js';
 
-describe('AuthService', () => {
-  it('rejeita cadastro com e-mail já existente', async () => {
-    const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+const verifyIdTokenMock = vi.fn();
 
-    await service.register({
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = verifyIdTokenMock;
+  },
+}));
+
+const jwtServiceMock = {
+  signAsync: vi.fn().mockResolvedValue('fake-jwt-token'),
+} as unknown as JwtService;
+
+function mockGoogleToken(email: string, hd = 'usp.br') {
+  verifyIdTokenMock.mockResolvedValueOnce({
+    getPayload: () => ({
+      email,
+      email_verified: true,
+      hd,
       name: 'Henrique Sanchez',
-      email: 'henrique@example.com',
-      password: 'senha-de-teste-123',
-    });
+    }),
+  });
+}
+
+describe('AuthService', () => {
+  beforeEach(() => {
+    verifyIdTokenMock.mockReset();
+  });
+
+  it('rejeita cadastro com e-mail fora do domínio @usp.br', async () => {
+    const repository = new InMemoryUsersRepository();
+    const service = new AuthService(repository, jwtServiceMock);
+
+    mockGoogleToken('henrique@gmail.com', 'gmail.com');
 
     await expect(
       service.register({
+        credential: 'token-gmail',
+        name: 'Henrique Sanchez',
+        password: 'senha-de-teste-123',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('rejeita cadastro com e-mail já existente', async () => {
+    const repository = new InMemoryUsersRepository();
+    const service = new AuthService(repository, jwtServiceMock);
+
+    mockGoogleToken('henrique@usp.br');
+    await service.register({
+      credential: 'token-usp-1',
+      name: 'Henrique Sanchez',
+      password: 'senha-de-teste-123',
+    });
+
+    mockGoogleToken('HENRIQUE@usp.br');
+    await expect(
+      service.register({
+        credential: 'token-usp-2',
         name: 'Outro Usuário',
-        email: 'HENRIQUE@example.com',
         password: 'outra-senha-123',
-    }),
-  ).rejects.toBeInstanceOf(ConflictException);
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('cadastra o usuário sem expor dados sensíveis', async () => {
     const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+    const service = new AuthService(repository, jwtServiceMock);
 
     const password = 'senha-de-teste-123';
+    mockGoogleToken('henrique@usp.br');
 
     const result = await service.register({
+      credential: 'token-usp',
       name: 'Henrique Sanchez',
-      email: 'henrique@example.com',
       password,
     });
 
     expect(result).toEqual({
       id: expect.any(Number),
       name: 'Henrique Sanchez',
-      email: 'henrique@example.com',
-      emailVerified: false,
+      email: 'henrique@usp.br',
     });
 
-    const savedUser = await repository.findByEmail(
-      'henrique@example.com',
-    );
+    const savedUser = await repository.findByEmail('henrique@usp.br');
 
     if (!savedUser) {
       throw new Error('Usuário não foi armazenado');
@@ -65,11 +107,14 @@ describe('AuthService', () => {
 
   it('permite apenas um cadastro simultâneo por e-mail', async () => {
     const repository = new InMemoryUsersRepository();
-    const service = new AuthService(repository);
+    const service = new AuthService(repository, jwtServiceMock);
+
+    mockGoogleToken('henrique@usp.br');
+    mockGoogleToken('henrique@usp.br');
 
     const data = {
+      credential: 'token-usp',
       name: 'Henrique Sanchez',
-      email: 'henrique@example.com',
       password: 'senha-de-teste-123',
     };
 
@@ -91,8 +136,8 @@ describe('AuthService', () => {
 
     for (const failure of failures) {
       if (failure.status === 'rejected') {
-      expect(failure.reason).toBeInstanceOf(ConflictException);
-    }
+        expect(failure.reason).toBeInstanceOf(ConflictException);
+      }
     }
   });
 });

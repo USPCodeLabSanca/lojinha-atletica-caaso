@@ -28,11 +28,17 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface RegisterData {
+  credential: string;
+  name: string;
+  password: string;
+}
+
 export const authService = {
-  register(payload: RegisterPayload): Promise<RegisterResponse> {
-    return apiFetch<RegisterResponse>('/auth/register', {
+  register(data: RegisterData) {
+    return apiFetch('/auth/register', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(data),
     });
   },
 
