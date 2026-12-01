@@ -11,7 +11,7 @@ import {
 import type { ProductDetail } from '../../types/store'
 import '../HomePage/homepage.css'
 import './productPage.css'
-import { useCart } from '../../contexts/CartContext'
+import { useCart } from '../../hooks/useCart'
 
 const formatPrice = new Intl.NumberFormat('pt-BR', {
   style: 'currency',

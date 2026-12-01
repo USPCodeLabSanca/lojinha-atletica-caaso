@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 import { CartDrawer } from '../routes/CartDrawer/CartDrawer';
-import { useCart } from '../contexts/CartContext'
+import { useCart } from '../hooks/useCart';
 import { Icon } from './Icon'
 import caasoLogo from '../assets/caaso-logo.png'
 

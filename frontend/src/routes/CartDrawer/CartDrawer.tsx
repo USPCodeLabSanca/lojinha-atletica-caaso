@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
 import './CartDrawer.css'
-import { useCart, type CartItem } from '../../contexts/CartContext'
+import { useCart } from '../../hooks/useCart'
+import { type CartItem } from '../../contexts/cart-context'
 
 type Props = {
   isOpen: boolean

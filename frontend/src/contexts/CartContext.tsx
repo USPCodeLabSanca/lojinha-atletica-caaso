@@ -1,30 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-
-export type CartItem = {
-  id: string // ex: `${productId}-${size}`
-  productId: string
-  name: string
-  price: number
-  quantity: number
-  size?: string | null
-  stock: number
-}
-
-type AddItemInput = Omit<CartItem, 'id'>
-
-type CartContextData = {
-  items: CartItem[]
-  totalItems: number
-  isOpen: boolean
-  openCart: () => void
-  closeCart: () => void
-  addItem: (item: AddItemInput) => void
-  removeItem: (id: string) => void
-  updateQuantity: (id: string, quantity: number) => void
-  clearCart: () => void
-}
-
-const CartContext = createContext<CartContextData>({} as CartContextData)
+import { useEffect, useState, type ReactNode } from 'react'
+import { CartContext, type AddItemInput, type CartItem } from './cart-context'
 
 const STORAGE_KEY = '@loja-caaso:cart'
 
@@ -98,8 +73,4 @@ export function CartProvider({ children }: { children: ReactNode }) {
       {children}
     </CartContext.Provider>
   )
-}
-
-export function useCart() {
-  return useContext(CartContext)
 }
