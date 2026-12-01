@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { SiteHeader } from '../../components/SiteHeader'
 import { Hero } from '../../components/Hero'
 import { CategoryNav } from '../../components/CategoryNav'
 import { Campaigns } from '../../components/Campaigns'
 import { ProductGrid } from '../../components/ProductGrid'
 import { SiteFooter } from '../../components/SiteFooter'
-import { demoProducts } from '../../data/homeData'
+import { productsService } from '../../services/products.service'
+import type { Product } from '../../types/store'
 import './homepage.css'
 
 function normalize(value: string) {
@@ -17,16 +19,55 @@ function goToProducts() {
 }
 
 function HomePage() {
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('Todas')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
+  const [category, setCategory] = useState(() => searchParams.get('categoria') ?? 'Todas')
+  const [allProducts, setAllProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const products = useMemo(() => demoProducts.filter((product) => {
+  useEffect(() => {
+    let active = true
+
+    productsService
+      .getProducts()
+      .then((data) => {
+        if (active) {
+          setAllProducts(data)
+          setError(null)
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Erro ao carregar produtos.')
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.replace('#', '')
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (searchParams.get('q') || searchParams.get('categoria')) {
+      goToProducts()
+    }
+  }, [location.hash, searchParams])
+
+  const products = useMemo(() => allProducts.filter((product) => {
     const matchesCategory = category === 'Todas' || product.category === category ||
       (category === 'Bonés' && normalize(product.name).includes('bone'))
     const searchTerm = normalize(search.trim())
     const matchesSearch = !searchTerm || normalize(`${product.name} ${product.description ?? ''} ${product.category ?? ''}`).includes(searchTerm)
     return matchesCategory && matchesSearch
-  }), [search, category])
+  }), [allProducts, search, category])
 
   function chooseCategory(nextCategory: string) {
     setCategory(nextCategory)
@@ -36,6 +77,9 @@ function HomePage() {
   function resetFilters() {
     setSearch('')
     setCategory('Todas')
+    if (searchParams.size > 0) {
+      setSearchParams({}, { replace: true })
+    }
   }
 
   return (
@@ -46,7 +90,13 @@ function HomePage() {
         <Hero />
         <CategoryNav selectedCategory={category} onSelectCategory={chooseCategory} />
         <Campaigns onOpenCategory={chooseCategory} />
-        <ProductGrid products={products} search={search} selectedCategory={category} onResetFilters={resetFilters} />
+        {isLoading ? (
+          <p>Carregando produtos...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : (
+          <ProductGrid products={products} search={search} selectedCategory={category} onResetFilters={resetFilters} />
+        )}
       </main>
       <SiteFooter />
     </>
