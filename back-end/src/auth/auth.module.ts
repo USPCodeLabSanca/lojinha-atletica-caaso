@@ -1,19 +1,20 @@
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { PrismaModule } from '../prisma/prisma.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { JwtModule } from '@nestjs/jwt';
 import { UsersRepository } from './users.repository.js';
-import { InMemoryUsersRepository } from './in-memory-users.repository.js';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { PrismaUsersRepository } from './prisma-users.repository.js';
 
 @Module({
   imports: [
+    PrismaModule,
     JwtModule.registerAsync({
-      imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '1h' },
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '7d' },
       }),
     }),
   ],
@@ -22,7 +23,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     AuthService,
     {
       provide: UsersRepository,
-      useClass: InMemoryUsersRepository,
+      useClass: PrismaUsersRepository,
     },
   ],
   exports: [JwtModule],
