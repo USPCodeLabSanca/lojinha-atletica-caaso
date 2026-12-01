@@ -4,11 +4,14 @@ import { apiFetch } from './api'
 
 /**
  * Alternar para false (ou definir VITE_USE_MOCK_PRODUCTS=false no .env)
- * para consumir diretamente os endpoints GET /products e GET /products/:id.
+ * para consumir diretamente os endpoints /products.
  */
 const USE_MOCK_PRODUCTS = import.meta.env.VITE_USE_MOCK_PRODUCTS !== 'false'
 
 const APPAREL_CATEGORIES = new Set(['Camisetas', 'Moletons'])
+
+export type CreateProductData = Omit<Product, 'id'>
+export type UpdateProductData = Partial<CreateProductData>
 
 const mockProductEnrichments: Record<
   string,
@@ -38,6 +41,8 @@ const mockProductEnrichments: Record<
       'Bolsa prática e resistente com alças ajustáveis e logo oficial do CAASO. Espaço ideal para cadernos, notebook e itens do treino.',
   },
 }
+
+let mockStore: Product[] = demoProducts.map((item) => ({ ...item }))
 
 function buildDefaultImages(product: Product): ProductImage[] {
   if (product.imageUrl) {
@@ -80,17 +85,26 @@ function inferSizes(product: Product): string[] | undefined {
   return undefined
 }
 
+function normalizeProduct(product: Product): Product {
+  return {
+    ...product,
+    id: String(product.id),
+    price: Number(product.price),
+    stock: Number(product.stock),
+  }
+}
+
 function normalizeProductDetail(
   product: Product & Partial<ProductDetail>,
 ): ProductDetail {
+  const normalized = normalizeProduct(product)
   return {
-    ...product,
-    price: Number(product.price),
+    ...normalized,
     images:
       product.images && product.images.length > 0
         ? product.images
-        : buildDefaultImages(product),
-    sizes: product.sizes ?? inferSizes(product),
+        : buildDefaultImages(normalized),
+    sizes: product.sizes ?? inferSizes(normalized),
   }
 }
 
@@ -104,19 +118,16 @@ export class ProductNotFoundError extends Error {
 export const productsService = {
   async getProducts(): Promise<Product[]> {
     if (USE_MOCK_PRODUCTS) {
-      return demoProducts
+      return mockStore
     }
 
     const products = await apiFetch<Product[]>('/products')
-    return products.map((product) => ({
-      ...product,
-      price: Number(product.price),
-    }))
+    return products.map(normalizeProduct)
   },
 
   async getProductById(id: string): Promise<ProductDetail> {
     if (USE_MOCK_PRODUCTS) {
-      const found = demoProducts.find((item) => item.id === id)
+      const found = mockStore.find((item) => item.id === id)
       if (!found) {
         throw new ProductNotFoundError('Produto não encontrado.')
       }
@@ -129,7 +140,9 @@ export const productsService = {
     }
 
     try {
-      const product = await apiFetch<ProductDetail>(`/products/${encodeURIComponent(id)}`)
+      const product = await apiFetch<ProductDetail>(
+        `/products/${encodeURIComponent(id)}`,
+      )
       return normalizeProductDetail(product)
     } catch (error) {
       if (
@@ -140,5 +153,66 @@ export const productsService = {
       }
       throw error
     }
+  },
+
+  async createProduct(data: CreateProductData): Promise<Product> {
+    if (USE_MOCK_PRODUCTS) {
+      const created: Product = {
+        ...data,
+        id: String(Date.now()),
+        price: Number(data.price),
+        stock: Number(data.stock),
+      }
+      mockStore = [...mockStore, created]
+      return created
+    }
+
+    const created = await apiFetch<Product>('/products', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...data,
+        price: Number(data.price),
+        stock: Number(data.stock),
+      }),
+    })
+    return normalizeProduct(created)
+  },
+
+  async updateProduct(id: string, data: UpdateProductData): Promise<Product> {
+    if (USE_MOCK_PRODUCTS) {
+      const index = mockStore.findIndex((item) => item.id === id)
+      if (index < 0) throw new ProductNotFoundError()
+      const updated = normalizeProduct({
+        ...mockStore[index],
+        ...data,
+        id,
+      } as Product)
+      mockStore = mockStore.map((item, idx) => (idx === index ? updated : item))
+      return updated
+    }
+
+    const updated = await apiFetch<Product>(
+      `/products/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          ...data,
+          ...(data.price !== undefined ? { price: Number(data.price) } : {}),
+          ...(data.stock !== undefined ? { stock: Number(data.stock) } : {}),
+        }),
+      },
+    )
+    return normalizeProduct(updated)
+  },
+
+  async deleteProduct(id: string): Promise<void> {
+    if (USE_MOCK_PRODUCTS) {
+      mockStore = mockStore.filter((item) => item.id !== id)
+      return
+    }
+
+    await apiFetch<void>(`/products/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    })
   },
 }

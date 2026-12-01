@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { SiteHeader } from '../../components/SiteHeader'
 import { Hero } from '../../components/Hero'
@@ -7,6 +7,7 @@ import { Campaigns } from '../../components/Campaigns'
 import { ProductGrid } from '../../components/ProductGrid'
 import { SiteFooter } from '../../components/SiteFooter'
 import { productsService } from '../../services/products.service'
+import { campaignsService } from '../../services/campaigns.service'
 import type { Product } from '../../types/store'
 import './homepage.css'
 
@@ -23,9 +24,18 @@ function HomePage() {
   const location = useLocation()
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
   const [category, setCategory] = useState(() => searchParams.get('categoria') ?? 'Todas')
+  const [campaignProductIds, setCampaignProductIds] = useState<string[] | null>(null)
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
+
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const campaigns = useSyncExternalStore(
+    campaignsService.subscribe,
+    campaignsService.getSnapshot,
+    campaignsService.getSnapshot,
+  )
 
   useEffect(() => {
     let active = true
@@ -61,22 +71,43 @@ function HomePage() {
     }
   }, [location.hash, searchParams])
 
-  const products = useMemo(() => allProducts.filter((product) => {
-    const matchesCategory = category === 'Todas' || product.category === category ||
-      (category === 'Bonés' && normalize(product.name).includes('bone'))
-    const searchTerm = normalize(search.trim())
-    const matchesSearch = !searchTerm || normalize(`${product.name} ${product.description ?? ''} ${product.category ?? ''}`).includes(searchTerm)
-    return matchesCategory && matchesSearch
-  }), [allProducts, search, category])
+  const products = useMemo(() => {
+    return allProducts.filter((product) => {
+      const matchesCategory =
+        category === 'Todas' ||
+        product.category === category ||
+        (category === 'Bonés' && normalize(product.name).includes('bone'))
+      const searchTerm = normalize(search.trim())
+      const matchesSearch =
+        !searchTerm ||
+        normalize(
+          `${product.name} ${product.description ?? ''} ${product.category ?? ''}`,
+        ).includes(searchTerm)
+      const matchesCampaign = !campaignProductIds || campaignProductIds.includes(product.id)
+      return matchesCategory && matchesSearch && matchesCampaign
+    })
+  }, [allProducts, search, category, campaignProductIds])
 
   function chooseCategory(nextCategory: string) {
     setCategory(nextCategory)
+    setCampaignProductIds(null)
+    setSelectedCampaignId(null)
+    goToProducts()
+  }
+
+  function chooseCampaign(campaignId: string, productIds: string[]) {
+    setCampaignProductIds(productIds)
+    setSelectedCampaignId(campaignId)
+    setCategory('Todas')
+    setSearch('')
     goToProducts()
   }
 
   function resetFilters() {
     setSearch('')
     setCategory('Todas')
+    setCampaignProductIds(null)
+    setSelectedCampaignId(null)
     if (searchParams.size > 0) {
       setSearchParams({}, { replace: true })
     }
@@ -89,13 +120,25 @@ function HomePage() {
       <main id="conteudo">
         <Hero />
         <CategoryNav selectedCategory={category} onSelectCategory={chooseCategory} />
-        <Campaigns onOpenCategory={chooseCategory} />
+        <Campaigns onOpenCategory={chooseCategory} onOpenCampaign={chooseCampaign} />
         {isLoading ? (
           <p>Carregando produtos...</p>
         ) : error ? (
           <p>{error}</p>
         ) : (
-          <ProductGrid products={products} search={search} selectedCategory={category} onResetFilters={resetFilters} />
+          <ProductGrid
+            products={products}
+            search={search}
+            selectedCategory={category}
+            heading={
+              selectedCampaignId
+                ? campaigns.find((campaign) => campaign.id === selectedCampaignId)?.title
+                : category !== 'Todas'
+                  ? category
+                  : undefined
+            }
+            onResetFilters={resetFilters}
+          />
         )}
       </main>
       <SiteFooter />

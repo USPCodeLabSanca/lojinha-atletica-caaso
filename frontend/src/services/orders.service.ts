@@ -29,6 +29,31 @@ export interface Order {
   createdAt: string
 }
 
+export type AdminOrderItem = {
+  id?: string;
+  productId: number;
+  productName: string;
+  quantity: number;
+  unitPriceCents: number;
+  totalPriceCents: number;
+  size?: string | null;
+};
+
+export type AdminOrder = {
+  id: string;
+  userId: number;
+  status: string;
+  subtotalCents: number;
+  totalCents: number;
+  createdAt?: string;
+  user?: {
+    id: number;
+    name: string | null;
+    email: string;
+  };
+  items: AdminOrderItem[];
+};
+
 export const ordersService = {
   create(data: CreateOrderData): Promise<Order> {
     return apiFetch<Order>('/orders', {
@@ -39,5 +64,9 @@ export const ordersService = {
 
   findMyOrders(): Promise<Order[]> {
     return apiFetch<Order[]>('/orders')
+  },
+
+  async getAllOrders(): Promise<AdminOrder[]> {
+    return apiFetch<AdminOrder[]>('/orders/all');
   },
 }
