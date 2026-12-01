@@ -5,6 +5,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 
+import { ProductsModule } from './products/products.module.js';
+
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -54,6 +56,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
     PrismaModule,
     AuthModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

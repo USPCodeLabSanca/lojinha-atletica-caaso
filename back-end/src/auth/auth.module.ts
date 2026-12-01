@@ -26,5 +26,6 @@ import { PrismaUsersRepository } from './prisma-users.repository.js';
       useClass: PrismaUsersRepository,
     },
   ],
+  exports: [JwtModule],
 })
 export class AuthModule {}
