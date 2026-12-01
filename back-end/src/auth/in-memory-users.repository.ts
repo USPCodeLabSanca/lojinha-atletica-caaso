@@ -32,8 +32,9 @@ export class InMemoryUsersRepository extends UsersRepository {
     const user: User = {
       ...data,
       id: this.nextId,
-      emailVerified: false,
       role: 'USER',
+      createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
     this.users.push(user);

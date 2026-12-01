@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { Link } from 'react-router';
+import { useAuth } from '../hooks/useAuth';
 import { Icon } from './Icon'
 import caasoLogo from '../assets/caaso-logo.png'
 
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, cartHref }: Props) {
+  const { user, signOut } = useAuth();
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSearchSubmit()
@@ -45,8 +47,27 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref, 
         </form>
 
         <nav className="header-actions" aria-label="Acesso à conta e compras">
-          {loginHref ? (
-            <a className="header-action" href={loginHref}><Icon name="user" size={21} /><span>Entrar</span></a>
+          {user ? (
+            <div className="header-actions" style={{ gap: '12px' }}>
+              <span className="header-action" style={{ cursor: 'default' }}>
+                <Icon name="user" size={21} />
+                <span>{user.name ? user.name.split(' ')[0] : user.email}</span>
+              </span>
+              <button
+                type="button"
+                onClick={signOut}
+                className="header-action"
+                style={{ background: 'transparent', border: 0, cursor: 'pointer', color: '#F5C518' }}
+                title="Sair da conta"
+              >
+                Sair
+              </button>
+            </div>
+          ) : loginHref ? (
+            <a className="header-action" href={loginHref}>
+              <Icon name="user" size={21} />
+              <span>Entrar</span>
+            </a>
           ) : (
             <Link className="header-action" to="/login">
               <Icon name="user" size={21} />
