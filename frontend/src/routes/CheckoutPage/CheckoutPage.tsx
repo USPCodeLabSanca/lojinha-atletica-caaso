@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { SiteHeader } from '../../components/SiteHeader'
 import { SiteFooter } from '../../components/SiteFooter'
-import { useCart } from '../../contexts/CartContext'
+import { useCart } from '../../hooks/useCart'
 import { ordersService, type Order } from '../../services/orders.service'
 import './CheckoutPage.css'
 
