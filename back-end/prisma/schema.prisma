@@ -47,3 +47,13 @@ enum Role {
   USER
   ADMIN
 }
+
+model Campaign {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  image       String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

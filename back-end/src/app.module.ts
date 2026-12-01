@@ -4,6 +4,9 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { ProductsModule } from './products/products.module.js';
+import { CampaignsModule } from './campaigns/campaigns.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
   const port = Number(config.PORT ?? 3000);
@@ -47,6 +50,9 @@ function validateEnvironment(config: Record<string, unknown>) {
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
     AuthModule,
+    PrismaModule,
+    ProductsModule,
+    CampaignsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
