@@ -7,6 +7,7 @@ type Props = {
   products: Product[]
   search: string
   selectedCategory: string
+  heading?: string
   onResetFilters: () => void
 }
 
@@ -38,7 +39,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   )
 }
 
-export function ProductGrid({ products, search, selectedCategory, onResetFilters }: Props) {
+export function ProductGrid({ products, search, selectedCategory, heading, onResetFilters }: Props) {
   const hasFilters = Boolean(search.trim() || selectedCategory !== 'Todas')
   return (
     <section id="produtos" className="section products-section" aria-labelledby="products-title">
@@ -46,7 +47,7 @@ export function ProductGrid({ products, search, selectedCategory, onResetFilters
         <div className="section-heading">
           <div>
             <p className="section-eyebrow">ESCOLHIDOS PARA VOCÊ</p>
-            <h2 id="products-title">{hasFilters ? 'Produtos encontrados' : 'Produtos em destaque'}</h2>
+            <h2 id="products-title">{heading ?? (hasFilters ? 'Produtos encontrados' : 'Produtos em destaque')}</h2>
           </div>
           <span className="products-count">{products.length} {products.length === 1 ? 'produto' : 'produtos'}</span>
         </div>

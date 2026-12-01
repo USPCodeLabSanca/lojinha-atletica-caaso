@@ -79,7 +79,7 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref }
                       right: 0,
                       top: '100%',
                       marginTop: '8px',
-                      minWidth: '170px',
+                      minWidth: '190px',
                       backgroundColor: '#fff',
                       border: '1px solid #e4e4e7',
                       borderRadius: '8px',
@@ -88,19 +88,35 @@ export function SiteHeader({ search, onSearchChange, onSearchSubmit, loginHref }
                       overflow: 'hidden',
                     }}
                   >
-                    <Link
-                      to="/meus-pedidos"
-                      onClick={() => setMenuOpen(false)}
-                      style={{
-                        display: 'block',
-                        padding: '10px 14px',
-                        fontSize: '14px',
-                        color: '#18181b',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      Meus Pedidos
-                    </Link>
+                    {user.role === 'ADMIN' ? (
+                      <Link
+                        to="/admin/products"
+                        onClick={() => setMenuOpen(false)}
+                        style={{
+                          display: 'block',
+                          padding: '10px 14px',
+                          fontSize: '14px',
+                          color: '#18181b',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Painel do Administrador
+                      </Link>
+                    ) : (
+                      <Link
+                        to="/meus-pedidos"
+                        onClick={() => setMenuOpen(false)}
+                        style={{
+                          display: 'block',
+                          padding: '10px 14px',
+                          fontSize: '14px',
+                          color: '#18181b',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Meus Pedidos
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>

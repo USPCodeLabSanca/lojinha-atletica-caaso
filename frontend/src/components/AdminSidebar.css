@@ -1,0 +1,30 @@
+.admin-sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 240px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30px 16px 20px;
+  background: #151515;
+  color: #fffdf7;
+}
+
+.admin-sidebar-brand { margin: 0; color: #f5c518; font-size: 24px; font-weight: 900; letter-spacing: -.05em; }
+.admin-sidebar-caption { display: block; margin-top: 3px; color: #aaa79c; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.admin-sidebar-nav { display: grid; gap: 6px; margin-top: 44px; }
+.admin-sidebar-item { display: block; width: 100%; padding: 12px 13px; border: 0; border-radius: 8px; background: transparent; color: #e5e1d7; font: inherit; font-size: 13px; font-weight: 750; text-align: left; text-decoration: none; cursor: pointer; }
+.admin-sidebar-item:hover { background: #2a2926; }
+.admin-sidebar-item-active { background: #f5c518; color: #151515; }
+.admin-sidebar-signout { padding: 11px 13px; border: 1px solid #4a4842; border-radius: 8px; background: transparent; color: #fffdf7; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; text-align: left; }
+.admin-sidebar-signout:hover { border-color: #f5c518; color: #f5c518; }
+
+@media (max-width: 760px) {
+  .admin-sidebar { position: static; width: auto; min-height: auto; padding: 15px 16px; }
+  .admin-sidebar > div { display: flex; align-items: center; gap: 12px; }
+  .admin-sidebar-caption { margin: 0; }
+  .admin-sidebar-nav { display: flex; gap: 4px; margin: 0 0 0 auto; overflow-x: auto; }
+  .admin-sidebar-item { padding: 8px; font-size: 11px; white-space: nowrap; }
+  .admin-sidebar-signout { display: none; }
+}

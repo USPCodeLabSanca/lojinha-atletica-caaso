@@ -12,6 +12,10 @@ export function PrivateRoute({ requiredRole }: PrivateRouteProps) {
     return <Navigate to="/login" replace />;
   }
 
+  if (!requiredRole && user?.role === 'ADMIN') {
+    return <Navigate to="/admin/products" replace />;
+  }
+
   if (requiredRole && user?.role !== requiredRole) {
     return <Navigate to="/" replace />;
   }
