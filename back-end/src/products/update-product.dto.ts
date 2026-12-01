@@ -37,7 +37,7 @@ export class UpdateProductDto {
   @Transform(trimString)
   @IsOptional()
   @IsString()
-  @MaxLength(2048)
+  @MaxLength(5_000_000)
   imageUrl?: string;
 
   @Transform(trimString)

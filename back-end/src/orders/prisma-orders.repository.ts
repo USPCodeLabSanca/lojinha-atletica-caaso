@@ -19,6 +19,11 @@ type DatabaseOrder = {
   subtotal: Prisma.Decimal;
   total: Prisma.Decimal;
   createdAt: Date;
+  user?: {
+    id: number;
+    name: string | null;
+    email: string;
+  };
   items: Array<{
     productId: number;
     productName: string;
@@ -123,6 +128,18 @@ export class PrismaOrdersRepository extends OrdersRepository {
     return orders.map((order) => this.toOrder(order));
   }
 
+  async findAll(): Promise<Order[]> {
+    const orders = await this.prisma.order.findMany({
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        items: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return orders.map((order) => this.toOrder(order));
+  }
+
   private toOrder(order: DatabaseOrder): Order {
     const items: OrderItem[] = order.items.map((item) => ({
       productId: item.productId,
@@ -140,6 +157,7 @@ export class PrismaOrdersRepository extends OrdersRepository {
       totalCents: order.total.mul(100).toNumber(),
       items,
       createdAt: order.createdAt,
+      ...(order.user ? { user: order.user } : {}),
     };
   }
 }

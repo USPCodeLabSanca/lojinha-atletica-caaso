@@ -8,6 +8,12 @@ export interface OrderItem {
   totalPriceCents: number;
 }
 
+export type OrderUser = {
+  id: number;
+  name: string | null;
+  email: string;
+};
+
 export interface Order {
   id: string;
   userId: number;
@@ -16,6 +22,7 @@ export interface Order {
   totalCents: number;
   items: OrderItem[];
   createdAt: Date;
+  user?: OrderUser;
 }
 
 export interface CheckoutItem {

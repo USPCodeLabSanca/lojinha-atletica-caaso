@@ -28,4 +28,7 @@ export class OrdersService {
   async findMyOrders(userId: number): Promise<Order[]> {
     return this.ordersRepository.findMyOrders(userId);
   }
+  async findAll(): Promise<Order[]> {
+    return this.ordersRepository.findAll();
+  }
 }
