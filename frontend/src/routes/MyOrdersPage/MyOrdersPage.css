@@ -186,6 +186,37 @@
   border-bottom: 1px solid #eeeae0;
 }
 
+.orders-product-button {
+  width: 100%;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 20px 10px;
+  margin-inline: -10px;
+  transition: background 0.18s ease;
+}
+
+.orders-product-button:hover {
+  background: #fffdf7;
+}
+
+.orders-product-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.orders-product-qr-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a17c00;
+}
+
 .orders-product-symbol {
   display: flex;
   flex-direction: column;
@@ -249,12 +280,37 @@
 
 .orders-card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding-top: 18px;
   font-size: 13px;
   font-weight: 700;
   color: #62625e;
+}
+
+.orders-qr-link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #151515;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #f5c518;
+  text-underline-offset: 4px;
+}
+
+.orders-qr-link:hover {
+  color: #a17c00;
+}
+
+.orders-card-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .orders-card-footer strong {
@@ -500,6 +556,9 @@
 
   .orders-product-total {
     grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .orders-summary {

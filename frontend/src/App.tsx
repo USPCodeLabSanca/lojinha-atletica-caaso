@@ -6,6 +6,7 @@ import ProductPage from './routes/ProductPage/ProductPage';
 
 import CheckoutPage from './routes/CheckoutPage/CheckoutPage';
 import MyOrdersPage from './routes/MyOrdersPage/MyOrdersPage';
+import OrderDetailPage from './routes/MyOrdersPage/OrderDetailPage';
 
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/produtos/:id" element={<ProductPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/meus-pedidos" element={<MyOrdersPage/>} />
+            <Route path="/meus-pedidos/:id" element={<OrderDetailPage />} />
           </Route>
 
           {/* Rotas exclusivas de ADMIN */}

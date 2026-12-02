@@ -178,9 +178,15 @@ export default function MyOrdersPage() {
                       </div>
 
                       {order.items.map((item) => (
-                        <article
-                          className="orders-product"
+                        <button
+                          type="button"
+                          className="orders-product orders-product-button"
                           key={`${order.id}-${item.productId}`}
+                          onClick={() =>
+                            navigate(`/meus-pedidos/${order.id}`, {
+                              state: { order },
+                            })
+                          }
                         >
                           <div className="orders-product-symbol">
                             <span>CAASO</span>
@@ -192,7 +198,10 @@ export default function MyOrdersPage() {
                               PRODUTO DA ATLÉTICA
                             </span>
                             <h4>{item.productName}</h4>
-                            <p>Quantidade: {item.quantity}</p>
+                            <p>
+                              Quantidade: {item.quantity}
+                              {item.size ? ` · Tamanho: ${item.size}` : ''}
+                            </p>
                             <strong className="orders-unit-price">
                               {formatPrice(item.unitPriceCents / 100)} un.
                             </strong>
@@ -202,13 +211,29 @@ export default function MyOrdersPage() {
                             <strong>
                               {formatPrice(item.totalPriceCents / 100)}
                             </strong>
+                            <span className="orders-product-qr-hint">
+                              Ver QR Code →
+                            </span>
                           </div>
-                        </article>
+                        </button>
                       ))}
 
                       <div className="orders-card-footer">
-                        <span>Total do pedido</span>
-                        <strong>{formatPrice(order.totalCents / 100)}</strong>
+                        <button
+                          type="button"
+                          className="orders-qr-link"
+                          onClick={() =>
+                            navigate(`/meus-pedidos/${order.id}`, {
+                              state: { order },
+                            })
+                          }
+                        >
+                          Ver comprovante e QR Code de retirada →
+                        </button>
+                        <div className="orders-card-total">
+                          <span>Total do pedido</span>
+                          <strong>{formatPrice(order.totalCents / 100)}</strong>
+                        </div>
                       </div>
                     </section>
                   ))}
