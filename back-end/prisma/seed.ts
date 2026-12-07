@@ -14,7 +14,7 @@ const products = [
     stock: 50,
     active: true,
     category: 'Camisetas',
-    imageUrl: 'https://example.com/camiseta-caaso.jpg',
+    image: 'https://example.com/camiseta-caaso.jpg',
   },
 ];
 
